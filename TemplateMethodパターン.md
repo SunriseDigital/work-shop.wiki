@@ -66,25 +66,6 @@ public class ArrayToXml
      System.Console.WriteLine("</root>");
   }
 }
-
-
-public class Test{
-    public static void Main(){
-      string[] array = new string[]{"foo","bar"};
-      
-      //html形式での表示
-      ArrayToHtml html = new ArrayToHtml(array);
-      html.StartTag();
-      html.BuildBody();
-      html.EndTag();
-      
-      //xml形式での表示
-      ArrayToXml xml = new ArrayToXml(array);
-      xml.StartTag();
-      xml.BuildBody();
-      xml.EndTag();
-    }
-}
 ```
 
 呼び出し側の処理と、実行結果は下記のようになります。
