@@ -231,7 +231,8 @@ public class Test{
 
 - 同じ処理は抽象クラスに移動して共通化してしまう(ある処理のアルゴリズムを抽象クラスでおおまかに決めておき)
 - ArrayToHtmlクラス、ArrayToXmlクラスはそれぞれ抽象クラスを継承し異なる部分だけを実装する。(そのアルゴリズムの具体的な振る舞いは具象クラスに任せる)
-<br>上記のような実装方法がTemplateMethodパターンです。
+
+上記のような実装方法がTemplateMethodパターンです。
 
 ちなみにですが今の例では、実行クラスで`AbstractBuilder xml = new ArrayToXml(array);`としている記述を`ArrayToXml xml = new ArrayToXml(array);`と変えても正しく動作します。<br>
 つまりオブジェクト指向の原則の1つであるリスコフの置換原則が守られています。
