@@ -12,15 +12,15 @@ private string timeZone = "afternoon";
 
 public string GetMeal()
 {
-  if(season == "morning")
+  if(timeZone == "morning")
   {
     return "カロリーメイト";
   } 
-  else if(season == "afternoon")
+  else if(timeZone == "afternoon")
   {
     return "菓子パン";
   }
-  else if(season == "evening")
+  else if(timeZone == "evening")
   {
     return "ラーメン";
   }
@@ -28,15 +28,15 @@ public string GetMeal()
  
 public string GetDrink()
 {
-  if(season == "morning")
+  if(timeZone == "morning")
   {
     return "コーヒー";
   } 
-  else if(season == "afternoon")
+  else if(timeZone == "afternoon")
   {
     return "麦茶";
   }
-  else if(season == "evening")
+  else if(timeZone == "evening")
   {
     return "焼酎";
   }
@@ -44,15 +44,15 @@ public string GetDrink()
 
 public string GetNextTime()
 {
-  if(season == "morning")
+  if(timeZone == "morning")
   {
     return "afternoon";
   } 
-  else if(season == "afternoon")
+  else if(timeZone == "afternoon")
   {
     return "evening";
   }
-  else if(season == "evening")
+  else if(timeZone == "evening")
   {
     return "morning";
   }
