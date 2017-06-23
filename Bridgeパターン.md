@@ -11,7 +11,7 @@ Bridgeパターンを利用することで、機能と実装を分離して、�
 立体の図形を描画する機能が必要になった為、ThreeDimensionalDiagramクラスを作りました。
 下記サンプルコードを作成したのですが・・・
 
-```
+```C#
   public abstract class Diagram
   {
     public abstract void Drawing();
@@ -54,7 +54,7 @@ Bridgeパターンを利用することで、機能と実装を分離して、�
 後々の機能追加の際に、必要最低限の実装で、新機能を実装出来るようにする。
 というのが、Bridgeパターンを使った、下記のコードです。
 
-```
+```C#
   //橋渡しされる、機能を実装したクラス。
   public class Drawer
   {
