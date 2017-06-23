@@ -10,6 +10,7 @@ Bridgeパターンを利用することで、機能と実装を分離して、�
 下記のような図形を描画するクラスを作成しました。
 その後、立体の図形を描画する機能が必要になった為、ThreeDimensionalDiagramクラスを作ったとします。
 
+#### 図形描画クラス
 ```C#
   public abstract class Diagram
   {
@@ -27,6 +28,7 @@ Bridgeパターンを利用することで、機能と実装を分離して、�
   }
 ```
 
+#### 立体図形描画用クラス
 ```C#
   public abstract class ThreeDimensionalDiagram : Diagram
   {
