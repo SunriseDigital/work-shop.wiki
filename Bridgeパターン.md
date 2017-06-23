@@ -90,7 +90,9 @@ Bridgeパターンを利用することで、機能と実装を分離して、�
   {
     public void Drawing() { /** 描画 **/ }
   }
+```
 
+```C#
   // 3次元描画をするクラス
   public class ThreeDimensionalDiagram : Diagram
   {
