@@ -1,5 +1,3 @@
-# Compositeパターン
-
 「Composite」とは「複合物」「合成物」という意味です
 
 ## Compositeパターンとは？
