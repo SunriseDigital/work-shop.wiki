@@ -58,8 +58,6 @@ Adapterクラス
   }
 }
 
-
-```C#
 public class Print {
   public static void Main()
   {
