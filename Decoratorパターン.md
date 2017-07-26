@@ -158,6 +158,26 @@ public class GoldMember : IMember
     return user.GetPrice() - user.GetPrice() * 0.30;
   }
 }
+
+public class SeniorMember : IMember
+{
+  private IMember member;
+  
+  public SeniorMember(IMember member)
+  {
+    this.member = member;
+  }
+  
+  public string GetName()
+  {
+    return user.GetName() + "「50歳以上」";
+  }
+  
+  public int GetPrice()
+  {
+    return user.GetPrice() - user.GetPrice() * 0.10;
+  }
+}
  ```
 
 このように、Decoratorパターンを使用した場合``GetName``と``GetPrice``の中で、それぞれコンストラクタで渡された元の会員クラスの金額に、自分の割引額を割り引くだけの処理で、元の機能を何も変更せずに、新しい会員の金額計算や名前を生成する事が出来ています。
