@@ -18,7 +18,7 @@ Decoratorパターンを使う事により、元の機能に何の変更も加�
 * GoldMemberクラス
   * ゴールド会員。支払い金額は、一般ユーザーの30%引き
 
-```
+```C#
 public interface IMember
 {
     public String GetName();
@@ -99,7 +99,7 @@ public class GoldMember : IMember
 
 ### Decoratorパターンサンプル
 
-```
+```C#
 public interface IMember
 {
     public String GetName();
