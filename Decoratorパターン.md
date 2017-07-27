@@ -11,7 +11,7 @@ Decoratorパターンを使う事により、元の機能に何の変更も加�
 まずは、Decoratorパターンを使わないサンプルを書いてみました。
 
 下記のサンプルは、お店等のユーザーを表したクラスです。
-* Userクラス
+* Memberクラス
   * 一般ユーザー。支払い金額は、商品の合計値
 * SilverMemberクラス
   * シルバー会員。支払い金額は、一般ユーザーの10%引き
@@ -135,7 +135,7 @@ public class SilverMember : IMember
   
   public int GetPrice()
   {
-    return member.GetPrice() - user.GetPrice() * 0.10;
+    return member.GetPrice() - member.GetPrice() * 0.10;
   }
 }
 
@@ -150,12 +150,12 @@ public class GoldMember : IMember
   
   public string GetName()
   {
-    return user.GetName() + "「ゴールド会員」";
+    return member.GetName() + "「ゴールド会員」";
   }
   
   public int GetPrice()
   {
-    return user.GetPrice() - user.GetPrice() * 0.30;
+    return member.GetPrice() - member.GetPrice() * 0.30;
   }
 }
 
@@ -170,12 +170,12 @@ public class SeniorMember : IMember
   
   public string GetName()
   {
-    return user.GetName() + "「50歳以上」";
+    return member.GetName() + "「50歳以上」";
   }
   
   public int GetPrice()
   {
-    return user.GetPrice() - user.GetPrice() * 0.10;
+    return member.GetPrice() - member.GetPrice() * 0.10;
   }
 }
  ```
