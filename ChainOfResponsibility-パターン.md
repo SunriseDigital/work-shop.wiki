@@ -39,7 +39,7 @@ public abstract class Employee
   
   protected abstract bool Decide(Item item);
   
-　private void Permit(Item item)
+　 private void Permit(Item item)
   {
     Console.WriteLine(string.Format("{0}が{1}円の{2}の購入を許可をしました", Name, item.Price, item.Name));
   }
@@ -52,10 +52,10 @@ public abstract class Employee
 
 public class Staff : Employee
 {
-　public Staff(string name) : base(name)
-　{
+　  public Staff(string name) : base(name)
+　  {
 　  
-　}
+　  }
     
   protected override bool Decide(Item item)
   {
