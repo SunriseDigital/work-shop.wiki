@@ -7,7 +7,7 @@ Commandクラスは、その名の通り、コマンド（動作）や関連す�
 下記にサンプルコードを示します。
 
 お店ページでクーポンデータを取得する動作、クーポンに対してエントリーを行う動作をするとした場合のコードになります。
-ポイント関連のデータを取得する動作は、全てAPI経由なので、NpulApiというクラス使ってリクエストを投げます。
+ポイント関連のデータを取得する動作は、全てAPI経由なので、Apiというクラス使ってリクエストを投げます。
 
 ```C#
 public class Controller
@@ -17,41 +17,41 @@ public class Controller
     public void ShopPage()
     {
         //ポイントクーポンをこの店の分全権取得
-        NplusApi Api = new NplusApi("GetPointCouponList");
+        Api Api = new Api("GetPointCouponList");
         Api.SetSearchCondition(Request.QueryString);
         Result["point_coupon_list"] = Api.Request();
 
         //ポイントエントリー
-        NplusApi Api2 = new NplusApi("PointEntry");
+        Api Api2 = new Api("PointEntry");
         Result["point_entry"] = Api.Request();
     }
 }
 
-public class NplusApi
+public class Api
 {
     private string Type { get; set; };
-    private Fzdb.Api.Nplus nplus = Fzdb.Api.Nplus.Create(Fzdb.Config.IsTestServer || Fzdb.Config.IsLocalServer);
+    private Fzdb.Api api = Fzdb.Api.Create(Fzdb.Config.IsTestServer || Fzdb.Config.IsLocalServer);
 
-    Public NplusApi(string type)
+    Public Api(string type)
     {
         Type = type;
         if(Type == "GetPointCouponList")
         {
-            nplus.Url.AddParam("function", "get-point-coupon-list");
-            nplus.Url.AddParam("db_id", Fzdb.Config.NukinaviChihouID);
-            nplus.Url.AddParam("data_needed[]", "for_list");
-            nplus.Url.AddParam("data_needed[]", "detail");
-            nplus.Url.AddParam("stat", "1");
-            nplus.Url.AddParam("shop_id", "1394");
+            api.Url.AddParam("function", "get-point-coupon-list");
+            api.Url.AddParam("db_id", Fzdb.Config.NukinaviChihouID);
+            api.Url.AddParam("data_needed[]", "for_list");
+            api.Url.AddParam("data_needed[]", "detail");
+            api.Url.AddParam("stat", "1");
+            api.Url.AddParam("shop_id", "1394");
         }
         else if(Type == "PointEntry")
         {
-            nplus.Url.AddParam("function", "point-entry");
-            nplus.Url.AddParam("client_id", Fzdb.Config.ClientId);
-            nplus.Url.AddParam("shop_id", "1394");
-            nplus.Url.AddParam("coupon_id", "12345");
-            nplus.Url.AddParam("user_id", "7777");
-            nplus.Url.AddParam("use_point", "10000");
+            api.Url.AddParam("function", "point-entry");
+            api.Url.AddParam("client_id", Fzdb.Config.ClientId);
+            api.Url.AddParam("shop_id", "1394");
+            api.Url.AddParam("coupon_id", "12345");
+            api.Url.AddParam("user_id", "7777");
+            api.Url.AddParam("use_point", "10000");
         }
     }
 
@@ -62,7 +62,7 @@ public class NplusApi
 
     public Sdx.Data.TreeJson Request()
     {
-        var result = nplus.SendRequest();
+        var result = api.SendRequest();
 
         //Type毎にAPIからのレスポンスに何か特殊な処理をする等がある場合はここで処理する。
         if (Type == "GetPointCouponList")
@@ -77,7 +77,7 @@ public class NplusApi
 
 この状態から、もしも、お店ページでユーザーが現在持っているポイントを取得しなければいけなくなった場合を考えてみます。
 
-この場合、勿論所持ポイントを取得する為、NplusApiを使用する事になりますが、今回のポイント取得APIに問い合わせる動作が無い為、ControllerクラスとNplusApiに処理を追加します。
+この場合、勿論所持ポイントを取得する為、Apiを使用する事になりますが、今回のポイント取得APIに問い合わせる動作が無い為、ControllerクラスとApiに処理を追加します。
 
 ```c#
 public class Controller
@@ -87,30 +87,30 @@ public class Controller
     	//省略
     	
         //所持ポイント取得
-        NplusApi Api3 = new NplusApi("GetPointData");
+        Api Api3 = new Api("GetPointData");
         Result["point_data"] = Api.Request();
     }
 }
 
-public class NplusApi
+public class Api
 {
-    Fzdb.Api.Nplus nplus = Fzdb.Api.Nplus.Create(Fzdb.Config.IsTestServer || Fzdb.Config.IsLocalServer);
+    Fzdb.Api api = Fzdb.Api.Create(Fzdb.Config.IsTestServer || Fzdb.Config.IsLocalServer);
 
-    Public NplusApi(string type)
+    Public Api(string type)
     {
        //省略
        
         else if(Type == "GetPointData")
         {
-            nplus.Url.AddParam("function", "get-point-data");
-            nplus.Url.AddParam("client_id", Fzdb.Config.ClientId);
-            nplus.Url.AddParam("user_id", "7777");
+            api.Url.AddParam("function", "get-point-data");
+            api.Url.AddParam("client_id", Fzdb.Config.ClientId);
+            api.Url.AddParam("user_id", "7777");
         }
     }
 }
 ```
 
-このような処理を追加する事になりますが、呼び出しをするController側の修正は当然ですが、呼び出されるNplusApi側も変更を加える事になり、変更が入る事で動作に不備が出るかもしれません。
+このような処理を追加する事になりますが、呼び出しをするController側の修正は当然ですが、呼び出されるApi側も変更を加える事になり、変更が入る事で動作に不備が出るかもしれません。
 このような場合にCommandパターンを使って処理をCommandクラスと呼ばれる、必要な情報を集めておくクラスを用意しておく事で、後々Commandクラスから必要なデータを呼び出して使ったり、動作のベースになる処理部分に手を加えずに、機能の追加をする事が出来るようになります。
 
 下記は、Commandパターンを使った場合のサンプルになります。
@@ -125,16 +125,16 @@ public class Controller
     public void ShopPage()
     {
         //ポイントクーポンをこの店の分全権取得
-        NplusApi Api = new NplusApiPointCoupon();
+        Api Api = new ApiPointCoupon();
         Api.SetSearchCondition(Request.QueryString);
         Result["point_coupon_list"] = Api.Request();
 
         //ポイントエントリー
-        NplusApi Api2 = new NplusApiPointEntry();
+        Api Api2 = new ApiPointEntry();
         Result["point_entry"] = Api.Request();
 
         //所持ポイント取得
-        NplusApi Api3 = new NplusApiGetPointData();
+        Api Api3 = new ApiGetPointData();
         Result["point_data"] = Api.Request();
     }
 }
@@ -142,7 +142,7 @@ public class Controller
 //Commandクラスの基底になる親クラス
 public abstract class Base
 {
-    protected Fzdb.Api.Nplus nplus = Fzdb.Api.Nplus.Create(Fzdb.Config.IsTestServer || Fzdb.Config.IsLocalServer);
+    protected Fzdb.Api api = Fzdb.Api.Create(Fzdb.Config.IsTestServer || Fzdb.Config.IsLocalServer);
 
     public abstract Sdx.Data.TreeJson Request();
 
@@ -152,21 +152,21 @@ public abstract class Base
     }
 }
 
-public class NplusApiPointCoupon : Base
+public class ApiPointCoupon : Base
 {
-    Public NplusApiPointCoupon()
+    Public ApiPointCoupon()
     {
-        nplus.Url.AddParam("function", "get-point-coupon-list");
-        nplus.Url.AddParam("db_id", Fzdb.Config.NukinaviChihouID);
-        nplus.Url.AddParam("data_needed[]", "for_list");
-        nplus.Url.AddParam("data_needed[]", "detail");
-        nplus.Url.AddParam("stat", "1");
-        nplus.Url.AddParam("shop_id", "1394");
+        api.Url.AddParam("function", "get-point-coupon-list");
+        api.Url.AddParam("db_id", Fzdb.Config.NukinaviChihouID);
+        api.Url.AddParam("data_needed[]", "for_list");
+        api.Url.AddParam("data_needed[]", "detail");
+        api.Url.AddParam("stat", "1");
+        api.Url.AddParam("shop_id", "1394");
     }
     
     public Sdx.Data.TreeJson Request()
     {
-        var result = nplus.SendRequest();
+        var result = api.SendRequest();
 
         //ポイントクーポン取得時のAPIからのレスポンスデータを使用して特殊な処理をする場合はここに記述
 
@@ -174,21 +174,21 @@ public class NplusApiPointCoupon : Base
     }
 }
 
-public class NplusApiPointEntry : Base
+public class ApiPointEntry : Base
 {
-    Public NplusApiPointEntry()
+    Public ApiPointEntry()
     {
-        nplus.Url.AddParam("function", "point-entry");
-        nplus.Url.AddParam("client_id", Fzdb.Config.ClientId);
-        nplus.Url.AddParam("shop_id", "1394");
-        nplus.Url.AddParam("coupon_id", "12345");
-        nplus.Url.AddParam("user_id", "7777");
-        nplus.Url.AddParam("use_point", "10000");
+        api.Url.AddParam("function", "point-entry");
+        api.Url.AddParam("client_id", Fzdb.Config.ClientId);
+        api.Url.AddParam("shop_id", "1394");
+        api.Url.AddParam("coupon_id", "12345");
+        api.Url.AddParam("user_id", "7777");
+        api.Url.AddParam("use_point", "10000");
     }
 
     public Sdx.Data.TreeJson Request()
     {
-        var result = nplus.SendRequest();
+        var result = api.SendRequest();
 
         //エントリー時のAPIからのレスポンスデータを使用して特殊な処理をする場合はここに記述
 
@@ -196,18 +196,18 @@ public class NplusApiPointEntry : Base
     }
 }
 
-public class NplusApiGetPointData : Base
+public class ApiGetPointData : Base
 {
-    Public NplusApiGetPointData()
+    Public ApiGetPointData()
     {
-        nplus.Url.AddParam("function", "get-point-data");
-        nplus.Url.AddParam("client_id", Fzdb.Config.ClientId);
-        nplus.Url.AddParam("user_id", "7777");
+        api.Url.AddParam("function", "get-point-data");
+        api.Url.AddParam("client_id", Fzdb.Config.ClientId);
+        api.Url.AddParam("user_id", "7777");
     }
 
     public Sdx.Data.TreeJson Request()
     {
-        var result = nplus.SendRequest();
+        var result = api.SendRequest();
 
         //ポイントデータ取得時のAPIからのレスポンスデータを使用して特殊な処理をする場合はここに記述
 
