@@ -12,15 +12,18 @@ Commandクラスは、その名の通り、コマンド（動作）とそれに�
 ```C#
 public class Controller
 {
+    protected Dictionary<string, Sdx.Tree.Json> Result = new Dictionary<string, Sdx.Tree.Json>();
+
     public void ShopPage()
     {
         //ポイントクーポンをこの店の分全権取得
         NplusApi Api = new NplusApi("GetPointCouponList");
-        var Treejson = Api.Request();
+        Api.SetSearchCondition(Request.QueryString);
+        Result["point_coupon_list"] = Api.Request();
 
         //ポイントエントリー
         NplusApi Api2 = new NplusApi("PointEntry");
-        var Treejson = Api.Request();
+        Result["point_entry"] = Api.Request();
     }
 }
 
@@ -50,6 +53,11 @@ public class NplusApi
         }
     }
 
+    public void SetSearchCondition(NameValueCorection queryString)
+    {
+        //検索条件の設定
+    }
+
     public Sdx.Data.TreeJson Request()
     {
         return nplus.SendRequest();
@@ -70,7 +78,7 @@ public class Controller
     	
         //所持ポイント取得
         NplusApi Api3 = new NplusApi("GetPointData");
-        var Treejson = Api.Request();
+        Result["point_data"] = Api.Request();
     }
 }
 
@@ -102,19 +110,22 @@ public class NplusApi
 ```c#
 public class Controller
 {
+    protected Dictionary<string, Sdx.Tree.Json> Result = new Dictionary<string, Sdx.Tree.Json>();
+
     public void ShopPage()
     {
         //ポイントクーポンをこの店の分全権取得
         NplusApi Api = new NplusApiPointCoupon();
-        var Treejson = Api.Request();
+        Api.SetSearchCondition(Request.QueryString);
+        Result["point_coupon_list"] = Api.Request();
 
         //ポイントエントリー
         NplusApi Api2 = new NplusApiPointEntry();
-        var Treejson = Api2.Request();
+        Result["point_entry"] = Api.Request();
 
         //所持ポイント取得
         NplusApi Api3 = new NplusApiGetPointData();
-        var Treejson = Api3.Request();
+        Result["point_data"] = Api.Request();
     }
 }
 
@@ -124,11 +135,16 @@ public abstract class Base
     protected Fzdb.Api.Nplus nplus = Fzdb.Api.Nplus.Create(Fzdb.Config.IsTestServer || Fzdb.Config.IsLocalServer);
 
     public abstract Sdx.Data.TreeJson Request();
+
+    public void SetSearchCondition(NameValueCorection queryString)
+    {
+        //検索条件の設定
+    }
 }
 
 public class NplusApiPointCoupon : Base
 {
-    Public NplusApiPointCoupon(string type)
+    Public NplusApiPointCoupon()
     {
         nplus.Url.AddParam("function", "get-point-coupon-list");
         nplus.Url.AddParam("db_id", Fzdb.Config.NukinaviChihouID);
@@ -141,12 +157,14 @@ public class NplusApiPointCoupon : Base
     public Sdx.Data.TreeJson Request()
     {
         return nplus.SendRequest();
+
+        //ポイントクーポン取得時のAPIからのレスポンスデータを使用して特殊な処理をする場合はここに記述
     }
 }
 
 public class NplusApiPointEntry : Base
 {
-    Public NplusApiPointEntry(string type)
+    Public NplusApiPointEntry()
     {
         nplus.Url.AddParam("function", "point-entry");
         nplus.Url.AddParam("client_id", Fzdb.Config.ClientId);
@@ -159,12 +177,14 @@ public class NplusApiPointEntry : Base
     public Sdx.Data.TreeJson Request()
     {
         return nplus.SendRequest();
+
+        //エントリー時のAPIからのレスポンスデータを使用して特殊な処理をする場合はここに記述
     }
 }
 
 public class NplusApiGetPointData : Base
 {
-    Public NplusApiGetPointData(string type)
+    Public NplusApiGetPointData()
     {
         nplus.Url.AddParam("function", "get-point-data");
         nplus.Url.AddParam("client_id", Fzdb.Config.ClientId);
@@ -174,6 +194,8 @@ public class NplusApiGetPointData : Base
     public Sdx.Data.TreeJson Request()
     {
         return nplus.SendRequest();
+
+        //所持ポイント取得時のAPIからのレスポンスデータを使用して特殊な処理をする場合はここに記述
     }
 }
 ```
