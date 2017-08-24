@@ -16,11 +16,11 @@ public class Controller
     {
         //ポイントクーポンをこの店の分全権取得
         NplusApi Api = new NplusApi("GetPointCouponList");
-        Api.Request();
+        var Treejson = Api.Request();
 
         //ポイントエントリー
         NplusApi Api2 = new NplusApi("PointEntry");
-        Api.Request();
+        var Treejson = Api.Request();
     }
 }
 
@@ -61,7 +61,7 @@ public class NplusApi
 
 この場合、勿論所持ポイントを取得する為、NplusApiを使用する事になりますが、今回のポイント取得APIに問い合わせる動作が無い為、ControllerクラスとNpApiに処理を追加します。
 
-```C#
+```c#
 public class Controller
 {
     public void ShopPage()
@@ -70,7 +70,7 @@ public class Controller
     	
         //所持ポイント取得
         NplusApi Api3 = new NplusApi("GetPointData");
-        Api.Request();
+        var Treejson = Api.Request();
     }
 }
 
@@ -99,22 +99,22 @@ public class NplusApi
 
 ## サンプルコード（Commandパターン）
 
-```
+```c#
 public class Controller
 {
     public void ShopPage()
     {
         //ポイントクーポンをこの店の分全権取得
         NplusApi Api = new NplusApiPointCoupon();
-        Api.Request();
+        var Treejson = Api.Request();
 
         //ポイントエントリー
         NplusApi Api2 = new NplusApiPointEntry();
-        Api2.Request();
+        var Treejson = Api2.Request();
 
         //所持ポイント取得
         NplusApi Api3 = new NplusApiGetPointData();
-        Api3.Request();
+        var Treejson = Api3.Request();
     }
 }
 
