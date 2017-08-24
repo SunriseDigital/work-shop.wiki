@@ -9,22 +9,17 @@ Commandクラスは、その名の通り、コマンド（動作）とそれに�
 お店ページでクーポンデータを取得し、そのクーポンに対して、エントリーを行う動作をするとした場合のコードになります。
 ポイント関連のデータを取得する動作は、全てAPI経由なので、NpulApiというクラス使ってリクエストを投げます。
 
-```
+```C#
 public class Controller
 {
     public void ShopPage()
     {
         //ポイントクーポンをこの店の分全権取得
         NplusApi Api = new NplusApi("GetPointCouponList");
-        Api.SetParamShopId("1394");
         Api.Request();
 
         //ポイントエントリー
         NplusApi Api2 = new NplusApi("PointEntry");
-        Api.SetParamShopId("1394");
-        Api.SetParamCouponId("12345");
-        Api.SetParamUserId("7777");
-        Api.SetParamUsePoint("10000");
         Api.Request();
     }
 }
@@ -42,33 +37,17 @@ public class NplusApi
             nplus.Url.AddParam("data_needed[]", "for_list");
             nplus.Url.AddParam("data_needed[]", "detail");
             nplus.Url.AddParam("stat", "1");
+            nplus.Url.AddParam("shop_id", "1394");
         }
-
-        if(type == "PointEntry")
+        else if(type == "PointEntry")
         {
             nplus.Url.AddParam("function", "point-entry");
             nplus.Url.AddParam("client_id", Fzdb.Config.ClientId);
+            nplus.Url.AddParam("shop_id", "1394");
+            nplus.Url.AddParam("coupon_id", "12345");
+            nplus.Url.AddParam("user_id", "7777");
+            nplus.Url.AddParam("use_point", "10000");
         }
-    }
-
-    public void SetParamShopId(int shopId)
-    {
-        nplus.Url.AddParam("shop[id]", shopId);
-    }
-
-    public void SetParamCouponId(int couponId)
-    {
-        nplus.Url.AddParam("coupon_id", couponId);
-    }
-
-    public void SetParamUserId(int userId)
-    {
-        nplus.Url.AddParam("user_id", userId);
-    }
-
-    public void SetParamUsePoint(int point)
-    {
-        nplus.Url.AddParam("use_point", point);
     }
 
     public Sdx.Data.TreeJson Request()
@@ -82,7 +61,7 @@ public class NplusApi
 
 この場合、勿論所持ポイントを取得する為、NplusApiを使用する事になりますが、今回のポイント取得APIに問い合わせる動作が無い為、ControllerクラスとNpApiに処理を追加します。
 
-```
+```C#
 public class Controller
 {
     public void ShopPage()
@@ -91,8 +70,7 @@ public class Controller
     	
         //所持ポイント取得
         NplusApi Api3 = new NplusApi("GetPointData");
-        Api.SetParamUserId("7777");
-        Api.Execute();
+        Api.Request();
     }
 }
 
@@ -108,13 +86,14 @@ public class NplusApi
         {
             nplus.Url.AddParam("function", "get-point-data");
             nplus.Url.AddParam("client_id", Fzdb.Config.ClientId);
+            nplus.Url.AddParam("user_id", "7777");
         }
     }
 }
 ```
 
 このような処理を追加する事になりますが、呼び出しをするController側の修正は当然ですが、呼び出されるNplusApi側も変更を加える事になり、変更が入る事で動作に不備が出るかもしれません。
-このような場合にCommandパターンを使って処理をCommandクラスと呼べる、必要な情報を集めておくクラスを用意しておく事で、後々Commandクラスから必要なデータを呼び出して使ったり、動作のベースになる処理部分に手を加えずに、機能の追加をする事が出来るようになります。
+このような場合にCommandパターンを使って処理をCommandクラスと呼ばれる、必要な情報を集めておくクラスを用意しておく事で、後々Commandクラスから必要なデータを呼び出して使ったり、動作のベースになる処理部分に手を加えずに、機能の追加をする事が出来るようになります。
 
 下記は、Commandパターンを使った場合のサンプルになります。
 
@@ -127,21 +106,15 @@ public class Controller
     {
         //ポイントクーポンをこの店の分全権取得
         NplusApi Api = new NplusApiPointCoupon();
-        Api.SetParamShopId("1394");
-        Api.Execute();
+        Api.Request();
 
         //ポイントエントリー
         NplusApi Api2 = new NplusApiPointEntry();
-        Api2.SetParamShopId("1394");
-        Api2.SetParamCouponId("12345");
-        Api2.SetParamUserId("7777");
-        Api2.SetParamUsePoint("10000");
-        Api2.Execute();
+        Api2.Request();
 
         //所持ポイント取得
         NplusApi Api3 = new NplusApiGetPointData();
-        Api3.SetParamUserId("7777");
-        Api3.Execute();
+        Api3.Request();
     }
 }
 
@@ -150,30 +123,7 @@ public abstract class Base
 {
     protected Fzdb.Api.Nplus nplus = Fzdb.Api.Nplus.Create(Fzdb.Config.IsTestServer || Fzdb.Config.IsLocalServer);
 
-    public void SetParamShopId(int shopId)
-    {
-        nplus.Url.AddParam("shop[id]", shopId);
-    }
-
-    public void SetParamCouponId(int couponId)
-    {
-        nplus.Url.AddParam("coupon_id", couponId);
-    }
-
-    public void SetParamUserId(int userId)
-    {
-        nplus.Url.AddParam("user_id", userId);
-    }
-
-    public void SetParamUsePoint(int point)
-    {
-        nplus.Url.AddParam("use_point", point);
-    }
-
-    public Sdx.Data.TreeJson Request()
-    {
-        return nplus.SendRequest();
-    }
+    public abstract Sdx.Data.TreeJson Request();
 }
 
 public class NplusApiPointCoupon : Base
@@ -181,10 +131,16 @@ public class NplusApiPointCoupon : Base
     Public NplusApiPointCoupon(string type)
     {
         nplus.Url.AddParam("function", "get-point-coupon-list");
-        nplus.Url.AddParam("client_id", Fzdb.Config.ClientId);
+        nplus.Url.AddParam("db_id", Fzdb.Config.NukinaviChihouID);
         nplus.Url.AddParam("data_needed[]", "for_list");
         nplus.Url.AddParam("data_needed[]", "detail");
         nplus.Url.AddParam("stat", "1");
+        nplus.Url.AddParam("shop_id", "1394");
+    }
+    
+    public Sdx.Data.TreeJson Request()
+    {
+        return nplus.SendRequest();
     }
 }
 
@@ -194,6 +150,15 @@ public class NplusApiPointEntry : Base
     {
         nplus.Url.AddParam("function", "point-entry");
         nplus.Url.AddParam("client_id", Fzdb.Config.ClientId);
+        nplus.Url.AddParam("shop_id", "1394");
+        nplus.Url.AddParam("coupon_id", "12345");
+        nplus.Url.AddParam("user_id", "7777");
+        nplus.Url.AddParam("use_point", "10000");
+    }
+
+    public Sdx.Data.TreeJson Request()
+    {
+        return nplus.SendRequest();
     }
 }
 
@@ -203,6 +168,12 @@ public class NplusApiGetPointData : Base
     {
         nplus.Url.AddParam("function", "get-point-data");
         nplus.Url.AddParam("client_id", Fzdb.Config.ClientId);
+        nplus.Url.AddParam("user_id", "7777");
+    }
+
+    public Sdx.Data.TreeJson Request()
+    {
+        return nplus.SendRequest();
     }
 }
 ```
