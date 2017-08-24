@@ -29,11 +29,13 @@ public class Controller
 
 public class NplusApi
 {
+    private string Type { get; set; };
     private Fzdb.Api.Nplus nplus = Fzdb.Api.Nplus.Create(Fzdb.Config.IsTestServer || Fzdb.Config.IsLocalServer);
 
     Public NplusApi(string type)
     {
-        if(type == "GetPointCouponList")
+        Type = type;
+        if(Type == "GetPointCouponList")
         {
             nplus.Url.AddParam("function", "get-point-coupon-list");
             nplus.Url.AddParam("db_id", Fzdb.Config.NukinaviChihouID);
@@ -42,7 +44,7 @@ public class NplusApi
             nplus.Url.AddParam("stat", "1");
             nplus.Url.AddParam("shop_id", "1394");
         }
-        else if(type == "PointEntry")
+        else if(Type == "PointEntry")
         {
             nplus.Url.AddParam("function", "point-entry");
             nplus.Url.AddParam("client_id", Fzdb.Config.ClientId);
@@ -60,7 +62,15 @@ public class NplusApi
 
     public Sdx.Data.TreeJson Request()
     {
-        return nplus.SendRequest();
+        var result = nplus.SendRequest();
+
+        //Type毎にAPIからのレスポンスに何か特殊な処理をする等がある場合はここで処理する。
+        if (Type == "GetPointCouponList")
+        {
+            //Type毎の処理
+        }
+
+        return result;
     }
 }
 ```
@@ -90,7 +100,7 @@ public class NplusApi
     {
        //省略
        
-        else if(type == "GetPointData")
+        else if(Type == "GetPointData")
         {
             nplus.Url.AddParam("function", "get-point-data");
             nplus.Url.AddParam("client_id", Fzdb.Config.ClientId);
@@ -156,9 +166,11 @@ public class NplusApiPointCoupon : Base
     
     public Sdx.Data.TreeJson Request()
     {
-        return nplus.SendRequest();
+        var result = nplus.SendRequest();
 
         //ポイントクーポン取得時のAPIからのレスポンスデータを使用して特殊な処理をする場合はここに記述
+
+        return result;
     }
 }
 
@@ -176,9 +188,11 @@ public class NplusApiPointEntry : Base
 
     public Sdx.Data.TreeJson Request()
     {
-        return nplus.SendRequest();
+        var result = nplus.SendRequest();
 
         //エントリー時のAPIからのレスポンスデータを使用して特殊な処理をする場合はここに記述
+
+        return result;
     }
 }
 
@@ -193,9 +207,11 @@ public class NplusApiGetPointData : Base
 
     public Sdx.Data.TreeJson Request()
     {
-        return nplus.SendRequest();
+        var result = nplus.SendRequest();
 
-        //所持ポイント取得時のAPIからのレスポンスデータを使用して特殊な処理をする場合はここに記述
+        //ポイントデータ取得時のAPIからのレスポンスデータを使用して特殊な処理をする場合はここに記述
+
+        return result;
     }
 }
 ```
