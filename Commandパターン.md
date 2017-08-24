@@ -77,7 +77,7 @@ public class NplusApi
 
 この状態から、もしも、お店ページでユーザーが現在持っているポイントを取得しなければいけなくなった場合を考えてみます。
 
-この場合、勿論所持ポイントを取得する為、NplusApiを使用する事になりますが、今回のポイント取得APIに問い合わせる動作が無い為、ControllerクラスとNpApiに処理を追加します。
+この場合、勿論所持ポイントを取得する為、NplusApiを使用する事になりますが、今回のポイント取得APIに問い合わせる動作が無い為、ControllerクラスとNplusApiに処理を追加します。
 
 ```c#
 public class Controller
