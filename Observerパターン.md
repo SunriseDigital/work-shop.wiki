@@ -75,12 +75,12 @@ public abstract class Subject
   }
 
   // 全ての観察者へ通知を行います
-  protected void Notify()
+  public void Notify()
   {
     NotifyObservers();
   }
 
-  public abstract void NotifyObservers();
+  protected abstract void NotifyObservers();
 }
 
 /// <summary>
@@ -89,7 +89,7 @@ public abstract class Subject
 public class ConcreteSubject : Subject
 {
   // 全ての観察者へ通知を行う
-  public override void NotifyObservers()
+  protected override void NotifyObservers()
   {
     observers.ForEach(observer => observer.Notify(this));
   }
@@ -141,7 +141,7 @@ public class ConcreteObserver : Observer
 
   subject.State = "public";
 
-  subject.NotifyObservers();
+  subject.Notify();
 
   // 出力結果
   // public
