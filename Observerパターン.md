@@ -127,7 +127,7 @@ public class ConcreteObserver : Observer
 
 `subject`を作成し、観察者である`observer`を登録しています。  
 更に`subject`の`State`に変更行います。  
-そして、登録した`observer`に対して`NotifyObservers()`で通知を行うようにしています。
+そして、登録した`observer`に対して`Notify()`で通知を行うようにしています。
 
 ```csharp
 #region 観察者へ通知を行う
