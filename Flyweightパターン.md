@@ -1,0 +1,170 @@
+## Flyweightパターンとは
+
+Flyweightとは、ボクシングの「フライ級」を意味する言葉で、もっとも体重制限が低くされていて、軽い物を意味する言葉という扱いだそうで、この名前が付いている様に、デザインパターンでは、メモリーの使用量等のリソースを無駄に使用しないように、軽量化を目的としたパターンとして定義されているようです。
+
+具体的には、
+* 同じインスタンスを利用する事で、メモリの使用量を抑える。
+* 一度取得したデータ等を再取得しないようにする。
+
+というような動作をします。
+
+分かりやすい例としては、
+Webサイトの背景画像等は、小さいサイズの画像を並べて表示している場合が多く、
+この背景画像を表示する場合、小さい画像が表示される度に画像ファイルへアクセスが発生して、表示される回数分画像が読み込まれている訳ではありません。
+一度読み込んだ画像そのものを何度も表示する事で、無駄を省いています。
+
+Flyweightパターンは、この画像のように、インスタンスを利用・処理をしていくパターンです。
+
+---
+
+## サンプルコード
+
+ポイント履歴のカウントをお店毎に取得して集めておく動作をサンプルにしてみました。
+
+まずは、デザインパターンを利用しない場合のコードです。
+```C#
+
+public class PointHistoryCount
+{
+  private int Shop_id;
+  public PointHistoryCount(shop_id)
+  {
+    Shop_id = shop_id;
+  }
+  
+  public int Get
+  {
+    get
+    {
+      var db = Conn.Adapter;
+      var select = db.CreateSelect();
+      var tPointCoupon = new PointCoupon();
+      select.AddFrom(tPointCoupon, cPointCoupon =>
+      {
+        cPointCoupon
+          .Where.Add('shop_id', Shop_id)
+          .AddGroup("shop_id");
+      });
+    
+      return Conn.CountRow(select);
+    }
+  }
+}
+
+class ClientPage
+{
+  private Dictionary<int, int> shop_counts = new Dictionary<int, int>();
+  
+  shop_counts.Add(1394, PointHistoryCount(1394).Get);
+  shop_counts.Add(2148, PointHistoryCount(2148).Get);
+  shop_counts.Add(5298, PointHistoryCount(5298).Get);
+  shop_counts.Add(1394, PointHistoryCount(1394).Get);
+  shop_counts.Add(4921, PointHistoryCount(4921).Get);
+  shop_counts.Add(87, PointHistoryCount(87).Get);
+　　　　　　　　　　　　　　　・
+　　　　　　　　　　　　　　　・
+　　　　　　　　　　　　　　　・
+  　　　　　以下省略
+}
+```
+
+わざとらしい位に単純なクラス構造にするとこのようになります。
+カウントを取得する度に、PointHistoryCountクラスのインスタンスを生成して、カウント数を取得しています。
+そして、同じshop_idが引数に渡された場合も、内部の処理でSQLが発行され、同じカウント数を取得するSQLが発行されます。
+
+意図的にしている事もあり、相当無駄な処理になっていますし、
+全てのお店のカウントを取得するとなった場合、相当なリソースの無駄遣いをする事になりそうです。
+
+後述しますが、このように単純な動作を大量に繰り返す処理に、Flyweightパターンは向いているそうです。
+（というより、こういう場合しか使ってはいけないとの事）
+
+次に、Flyweightパターンを使って実装した場合のサンプルです。
+
+```C#
+sealed class PointHistoryCountFactory
+{
+  private Dictionary<int, int> counts = new Dictionary<int, int>();
+ 	
+  private static readonly PointHistoryCountFactory singleton = new PointHistoryCountFactory();
+  private PointHistoryCountFactory() {}
+  public PointHistoryCountFactory getInstance()
+  {
+    return singleton;
+  }
+
+  public int getCount(int shop_id)
+  {
+    if(counts.ContainsKey(shop_id))
+    {
+      return counts[shop_id];
+    }
+      
+    var db = Conn.Adapter;
+    var select = db.CreateSelect();
+    var tPointCoupon = new PointCoupon();
+    select.AddFrom(tPointCoupon, cPointCoupon =>
+    {
+      cPointCoupon
+        .Where.Add('shop_id', shop_id)
+        .AddGroup("shop_id");
+    });
+    var count = Conn.CountRow(select);
+    counts.Add(shop_id, count);
+    
+    return count;
+  }
+}
+
+class ClientPage
+{
+  private Dictionary<int, int> shop_counts = new Dictionary<int, int>();
+  var factory = PointHistoryCountFactory.getInstance();
+  
+  shop_counts.Add(1394, factory.getCount(1394));
+  shop_counts.Add(2148, factory.getCount(2148));
+  shop_counts.Add(5298, factory.getCount(5298));
+  shop_counts.Add(1394, factory.getCount(1394));
+  shop_counts.Add(4921, factory.getCount(4921));
+  shop_counts.Add(87, factory.getCount(87));
+　　　　　　　　　　　　　　　・
+　　　　　　　　　　　　　　　・
+　　　　　　　　　　　　　　　・
+  　　　　　以下省略
+}
+```
+
+最初のサンプルでは、何度も同じクラスのインスタンスを生成していましたが、
+Singletonパターンを使用する等して、一度生成したインスタンスを、次の処理でも再利用し、無駄にメモリを使用しないようにしています。
+
+同じく、引数に同じshop_idが渡されてきた場合も、
+一度処理されたshop_idに対するカウント数は、保持するようにしておき、同じSQLが発行されないようにする事で、こちらも軽量を図っています。
+
+これら、内部ではリソースの無駄遣いをなくしていますが、
+使っている側からは、内部での動きを意識する事無く、必要な呼び出しを行うだけで使用出来るのも、Flyweightパターンの特徴の１つでもあるようです。
+
+---
+
+## 特記事項・注意点等
+
+Flyweightパターンを利用するタイミングや、注意点等がありましたので、抜粋します。
+
+```
+Flyweightパターンを採用すべき典型的な例は、
+不変なクラスを扱う場合であり、
+不変なクラスとはインスタンスが生成された後にそのインスタンスの状態が変化しないようなクラス
+```
+との事です。
+下記のような文章も同じ事を言ってるのだと思います。
+```
+Flyweight パターンは、ひとつのインスタンスを各所で共有することになりますので、 
+共有されるインスタンスが本質的(intrinsic)な情報のみを持つ場合にのみ利用するべきです。 
+非本質的(extrinsic)な情報は、どこかの誰かが変更する可能性のあるものであり、
+共有するインスタンスを勝手に誰かが変更することで、
+そこかしこに影響を与えることになりかねません。
+```
+
+このように内部でSingleton等を使用して、共用する事になっている為、
+インスタンスの状態を変更されるような状況下で使うと、思わぬ場所で問題が生じる事があるので、
+インスタンスの状態が全く変わらずに、複数の処理を沢山行う場合に、Flyweightパターンを利用すると良い。
+という事なのかと感じました。
+
