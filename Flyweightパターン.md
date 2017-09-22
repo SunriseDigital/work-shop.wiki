@@ -55,12 +55,12 @@ class ClientPage
 {
   private Dictionary<int, int> shop_counts = new Dictionary<int, int>();
   
-  shop_counts.Add(1394, PointHistoryCount(1394).Get);
-  shop_counts.Add(2148, PointHistoryCount(2148).Get);
-  shop_counts.Add(5298, PointHistoryCount(5298).Get);
-  shop_counts.Add(1394, PointHistoryCount(1394).Get);
-  shop_counts.Add(4921, PointHistoryCount(4921).Get);
-  shop_counts.Add(87, PointHistoryCount(87).Get);
+  shop_counts.Add(1394, new PointHistoryCount(1394).Get);
+  shop_counts.Add(2148, new PointHistoryCount(2148).Get);
+  shop_counts.Add(5298, new PointHistoryCount(5298).Get);
+  shop_counts.Add(1394, new PointHistoryCount(1394).Get);
+  shop_counts.Add(4921, new PointHistoryCount(4921).Get);
+  shop_counts.Add(87, new PointHistoryCount(87).Get);
 　　　　　　　　　　　　　　　・
 　　　　　　　　　　　　　　　・
 　　　　　　　　　　　　　　　・
