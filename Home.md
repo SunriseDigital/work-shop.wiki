@@ -2,26 +2,26 @@ Welcome to the work-shop wiki!
 
 ## Progress
 - [ ] 1. Iteratorパターン
-- [ ] 2．Adapter パターン
-- [ ] 3．TemplateMethod パターン
-- [ ] 4. FactoryMethod パターン
+- [x] 2．Adapter パターン
+- [x] 3．TemplateMethod パターン
+- [x] 4. FactoryMethod パターン
 - [ ] 5. Singleton パターン
-- [ ] 6. Prototype パターン
-- [ ] 7. Builder パターン
-- [ ] 8. AbstractFactory パターン
-- [ ] 9. Bridge パターン
-- [ ] 10. Strategy パターン
-- [ ] 11. Composite パターン
-- [ ] 12. Decorator パターン
-- [ ] 13．Visitor パターン
-- [ ] 14．Chain of Responsibility パターン
-- [ ] 15．Facadeパターン
-- [ ] 16．Mediator パターン
-- [ ] 17．Observer パターン
+- [x] 6. Prototype パターン
+- [x] 7. Builder パターン
+- [x] 8. AbstractFactory パターン
+- [x] 9. Bridge パターン
+- [x] 10. Strategy パターン
+- [x] 11. Composite パターン
+- [x] 12. Decorator パターン
+- [x] 13．Visitor パターン
+- [x] 14．Chain of Responsibility パターン
+- [x] 15．Facadeパターン
+- [x] 16．Mediator パターン
+- [x] 17．Observer パターン
 - [ ] 18．Memento パターン
-- [ ] 19．State パターン
-- [ ] 20．Flyweight パターン
-- [ ] 21．Proxyパターン
-- [ ] 22．Commandパターン
+- [x] 19．State パターン
+- [x] 20．Flyweight パターン
+- [x] 21．Proxyパターン
+- [x] 22．Commandパターン
 - [ ] 23．Interpreter パターン
  
