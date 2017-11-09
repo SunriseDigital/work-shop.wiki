@@ -19,7 +19,7 @@ Welcome to the work-shop wiki!
 - [x] 15．Facadeパターン
 - [x] 16．Mediator パターン
 - [x] 17．Observer パターン
-- [ ] 18．Memento パターン
+- [x] 18．Memento パターン
 - [x] 19．State パターン
 - [x] 20．Flyweight パターン
 - [x] 21．Proxyパターン
