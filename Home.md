@@ -24,5 +24,5 @@ Welcome to the work-shop wiki!
 - [x] 20．Flyweight パターン
 - [x] 21．Proxyパターン
 - [x] 22．Commandパターン
-- [ ] 23．Interpreter パターン
+- [x] 23．Interpreter パターン
  
