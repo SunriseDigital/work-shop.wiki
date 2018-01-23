@@ -226,12 +226,13 @@ public class Test
 
 上記のような実装方法がTemplateMethodパターンです。  
 
-ちなみにですが今の例では、実行クラスで
-`AbstractBuilder xml = new ArrayToXml(array);`
-としている記述を
-`ArrayToXml xml = new ArrayToXml(array);`
-と変えても正しく動作します。<br>
-つまりオブジェクト指向の原則の1つであるリスコフの置換原則が守られています。
+ちなみにですが今の例では、実行クラスで  
+`AbstractBuilder xml = new ArrayToXml(array);`  
+としている記述を  
+`ArrayToXml xml = new ArrayToXml(array);`  
+と変えても正しく動作します。  
+
+つまりオブジェクト指向の原則の1つである __[リスコフの置換原則](https://github.com/SunriseDigital/work-shop/wiki/リスコフの置換原則)__ が守られています。
 
 ### TemplateMethodパターンのメリット
 - ロジックを共通化できる。
