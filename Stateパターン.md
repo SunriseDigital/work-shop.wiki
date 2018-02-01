@@ -147,16 +147,143 @@ public void NextTime() {
 }
 ```
 
+## rubyでサンプルコード
+社員の給料や勤務時間を返してくれるEmployeeというクラスがあったとします。
+``` ruby
+class Employee
+  def initialize(employment)
+    @employment = employment
+  end
+
+  def salary
+    if @employment == "part-time" #アルバイト
+      return "時給950円"
+    elsif @employment == "staff" #一般社員
+      return "月給20万円"
+    elsif @employment == "trial" #試用期間
+      return "月給15万円"
+    end
+  end
+
+  def worktime
+    if @employment == "part-time"
+      return "4時間"
+    elsif @employment == "staff"
+      return "8時間"
+    elsif @employment == "trial"
+      return "7時間半"
+    end
+  end
+end
+```
+  
+上記のクラスにボーナスを取得できるようにしたいという要件が出てきた場合、どうしたらよいでしょうか。  
+このままであれば同じようにこんな感じのメソッドを増やすことになりそうです。
+``` ruby
+def bonus
+  if @employment == "part-time"
+    return "2万円"
+  elsif @employment == "staff"
+  ....
+end
+```
+
+またインターン学生を受け入れることになったので対応しないといけなくなった場合はどうでしょうか。  
+各メソッドに下記のようなif文を追加していくことになりそうです。
+``` ruby
+  elsif @employment == "intern"
+    ...
+  end
+```
+
+このように一つ要件が増えるたびにif文を見直す必要があり、変更するのが大変そうでメンテナンスがしにくいコードになっています。
+こんな時に使えるのがStateパターンです。  
+先ほどの例をStateパターンを使って、それぞれの状態ごとに振る舞いを切り替えられるようにします。
+
+``` ruby
+#親クラス
+class BaseState
+  def salary
+    raise NotImplementedError, "You must implement #{self.class}##{__method__}"
+  end
+
+  def worktime
+    raise NotImplementedError, "You must implement #{self.class}##{__method__}"
+  end
+end
+
+#子クラス
+class PartTime < BaseState
+  def salary
+    return "時給950円"
+  end
+
+  def worktime
+    return "4時間"
+  end
+end
+
+class Staff < BaseState
+  def salary
+    return "月給20万円"
+  end
+
+  def worktime
+    return "8時間"
+  end
+end
+
+class Trial < BaseState
+  def salary
+    return "月給15万円"
+  end
+
+  def worktime
+    return "7時間半"
+  end
+end
+
+class Employee
+  def initialize(employee_state)
+    @employee_state = employee_state
+  end
+
+  def salary
+    @employee_state.salary
+  end
+
+  def worktime
+    @employee_state.worktime
+  end
+
+  def change_state(next_state)
+    @employee_state = next_state
+  end
+end
+```
+  
+Stateパターンを使えば、先ほどのボーナスを取得できるようにしたいという要件を満たす場合、各クラスにbonusメソッドを足すことになり
+インターン学生に対応する場合はインターン用のクラスを用意すればよいということになります。
+1つのクラスにまとめて、条件分岐を見直すよりもメンテナンスしやすくなるのではないでしょうか。
+  
+実行結果
+``` ruby
+tanaka = Employee.new(PartTime.new)
+tanaka.salary //時給950円
+tanaka.change_state Trial.new
+tanaka.salary //月給15万円
+```
+
 ## メリット
 - 複雑な条件分岐を減らせる
 - 新しい状態、振る舞いの追加が容易(オープン・クローズドの原則も守られている)
 
-上記の例では、例えば今後さらに "midnight" という状態を追加したい場合に  
-新しいサブクラスの追加と、Evening クラスの一部修正のみで済みます。既存の
+上記の例では、例えば今後さらに別の状態を追加したい場合に  
+新しいサブクラスの追加と、状態を管理するクラスの一部修正のみで済みます。既存の
 使用クラスには手を入れる必要がありません。
 
 Stateパターンを使わないコード側を修正する場合、すべてのif文を見直して  
-"midnight" の記述を追加していくことが必須になります。
+新たな状態の記述を追加していくことが必須になります。
 
 ## 雑感
 自分の書いているコードにやたら else if 文が多く出てきたり、分岐続きで自分でも処理が  
