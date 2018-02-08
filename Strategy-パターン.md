@@ -53,8 +53,8 @@ Strategyパターンを利用することで、アルゴリズムを、それを
     static void Main()
     {
       //Mysqlに接続
-      var Db = new Db();
-      Db.Connect(Db.ConnectType.Mysql);
+      Db db = new Db();
+      db.Connect(db.ConnectType.Mysql);
     }
   }
 ```
@@ -97,7 +97,7 @@ Strategyパターンを使用して実装
     static void Main()
     {
       //Mysqlへ接続
-      var Db = new Mysql();
+      Base Db = new Mysql();
       Db.Connect();
     }
   }
