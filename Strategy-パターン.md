@@ -7,17 +7,20 @@ Strategy とは英語で「戦略」を意味する言葉です。
 GoF本では、Strategyパターンの目的は次のように定義されています。
 
 ```
-アルゴリズムの集合を定義し、各アルゴリズムをカプセル化して、それらを交換可能にする。Strategyパターンを利用することで、アルゴリズムを、それを利用するクライアントからは独立に変更することができるようになる。
+アルゴリズムの集合を定義し、各アルゴリズムをカプセル化して、それらを交換可能にする。
+Strategyパターンを利用することで、アルゴリズムを、それを利用するクライアントからは
+独立に変更することができるようになる。
 ```
 
-上記の「各アルゴリズム」は「作戦・戦略」、「カプセル化」は「1つのクラスにまとめる」と置き換えることができそうです。
+上記の「各アルゴリズム」は「作戦・戦略」、「カプセル化」は「1つのクラスにまとめる」と置き換えることも可能です。  
+
 
 
 ## 例
 
 ### ■ Strategyパターンを使用していない実装
 
-```csharp
+```C#
   /////////DBへの接続クラス/////////
   class Db
   { 
@@ -25,21 +28,21 @@ GoF本では、Strategyパターンの目的は次のように定義されてい
     {
       Mysql, 
       SqlServer, 
-      PostgreSQL,
+      MongoDb,
     }
 
-    public void connect(ConnectType type)
+    public void Connect(ConnectType type)
     {
       if(type == ConnectType.Mysql){
-          //Mysqlに接続
+        //Mysqlに接続
       }
       
-      if(type == ConnectType.Mysql){
-          //SqlServerに接続
+      if(type == ConnectType.SqlServer){
+        //SqlServerに接続
       }
 
-      if(type == ConnectType.PostgreSQL)｛
-      　　//PostgreSQLに接続
+      if(type == ConnectType.MongoDb)｛
+        //MongoDbに接続
       }
     }
   }
@@ -49,9 +52,9 @@ GoF本では、Strategyパターンの目的は次のように定義されてい
   {
     static void Main()
     {
-        //Mysqlに接続
-        var Db = new Db();
-        Db.connect(Db.ConnectType.Mysql);
+      //Mysqlに接続
+      var Db = new Db();
+      Db.Connect(Db.ConnectType.Mysql);
     }
   }
 ```
@@ -63,31 +66,29 @@ Strategyパターンを使用して実装
   /////////インターフェース/////////
   interface Base
   {
-      void connect();
+    void Connect();
   }
 
   /////////Base実装クラス/////////
   class Mysql : Base
   {
-      public void connect(){
-          //Mysqlへの接続処理
-      }
+    public void Connect(){
+      //Mysqlへの接続処理
+    }
   }
-
 
   class SqlServer : Base
   {
-      public void connect(){
-          //SqlServerへの接続処理
-      }
+    public void Connect(){
+      //SqlServerへの接続処理
+    }
   }
 
-
-  class PostgreSQL : Base
+  class MongoDb : Base
   {
-      public void connect(){
-          //PostgreSQLへの接続処理
-      }
+    public void Connect(){
+      //MongoDbへの接続処理
+    }
   }
 
   /////////クライアント側コード/////////
@@ -95,45 +96,9 @@ Strategyパターンを使用して実装
   {
     static void Main()
     {
-        //Mysqlへ接続
-        var Db = new Mysql();
-        Db.connect();
-    }
-  }
-```
-
-Strategyパターンを使用したことによって何がよくなったのかは、下記「メリット」の項目に記述されています。
-
-また、下記のようにStrategyパターンを使用せず、メソッドに切り分けることでもコードの見通しがよくなり保守性は上がりますが下記のようなデメリットがあります。
-
-* 各DBに関する処理のメソッドが増えるとクラスが肥大化、肥大化が進むごとに保守性が下がってしまう。  
-    (肥大化が進むということは、クラスの変更が多いということであり、変更の多いファイル(クラス)ほどバグが多いという統計が確か出ていたと思います。)
-* クラスが肥大化することで「単一責任の原則」から外れていってしまう。  
-    (単一責任をどこまで限定するかで変わります。例えば「各DBへの操作」という大雑把な意識で責任を区切るなら、上記のクラスでも単一責任を果たしていると言えなくもないです。この辺は難しいところです。)
-
-```csharp
-  class Db
-  { 
-    enum ConnectType
-    {
-      Mysql, 
-      SqlServer, 
-      PostgreSQL,
-    }
-
-    public void connectMysql(ConnectType type)
-    {
-      //Mysqlに接続
-    }
-    
-    public void connectSqlServer(ConnectType type)
-    {
-      //SqlServerに接続
-    }
-
-    public void connectPostgreSQL(ConnectType type)
-    {
-      //PostgreSQLに接続
+      //Mysqlへ接続
+      var Db = new Mysql();
+      Db.Connect();
     }
   }
 ```
@@ -145,7 +110,42 @@ Strategyパターンを使用したことによって何がよくなったのか
 * 保守性の向上  
 →新たな処理を追加する場合(上記の例だと新たなDBへの接続処理)に、既存の処理に手を加えなくて済むため
 * 動的に処理を切り替えやすくなる。  
-→複雑な処理がクラスにまとまっている上、インターフェースが統一されているので、簡単に処理を切り替えることが可能。
+→複雑な処理がクラスにまとまっている上、インターフェースが統一されているので、簡単に処理を切り替えることが可能。クライアントコード側が使用するDBに振り回されない=依存関係逆転の原則にも沿っていると言える。
+
+## 本筋から少し外れますが
+下記のようにStrategyパターンを使用せず、メソッドに切り分けることでもコードの見通しがよくなり保守性は上がりますが下記のようなデメリットがあります。
+
+* 各DBに関する処理のメソッドが増えるとクラスが肥大化、肥大化が進むごとに保守性が下がってしまう。  
+    (肥大化が進むということは、クラスの変更が多いということであり、変更の多いファイル(クラス)ほどバグが多いという統計が確か出ていたと思います。)
+* クラスが肥大化することで「単一責任の原則」から外れていってしまう。  
+    (単一責任をどこまで限定するかで変わります。例えば「各DBへの操作」という大雑把な意識で責任を区切るなら、上記のクラスでも単一責任を果たしていると言えなくもないです。この辺は難しいところです。)
+
+```C#
+  class Db
+  { 
+    enum ConnectType
+    {
+      Mysql, 
+      SqlServer, 
+      MongoDb,
+    }
+
+    public void ConnectMysql(ConnectType type)
+    {
+      //Mysqlに接続
+    }
+    
+    public void ConnectSqlServer(ConnectType type)
+    {
+      //SqlServerに接続
+    }
+
+    public void ConnectMongoDb(ConnectType type)
+    {
+      //MongoDbに接続
+    }
+  }
+```
 
 ## stateパターンとの違い
 
@@ -173,3 +173,10 @@ State
 
 戦争を例にすると、
 敵兵と現地で1対1で戦闘になったとき、敵兵の攻撃に対応する行動が「Stateパターン」。こちらから攻撃を仕掛ける時が「Strategyパターン」って感じですかねww
+
+言葉で定義するなら
+
+「切り替わる」のが state パターン
+「切り替える」のが strategy パターン
+
+と感じました。
