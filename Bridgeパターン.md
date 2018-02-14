@@ -1,7 +1,7 @@
 ## Bridgeパターン
 
 ### 概要
-Bridgeパターンとは、「Bridge」すなわち「橋」の役割をするパターンで。
+Bridgeパターンとは、「Bridge」すなわち「橋」の役割をするパターンです。  
 Bridgeパターンを利用することで、機能と実装を分離して、それぞれを独立に拡張することが出来る。
 
 ### サンプルコード
@@ -78,7 +78,7 @@ Bridgeパターンを利用することで、機能と実装を分離して、�
       drawer.Drawing();
     }
   }
-  
+
   // Drawerを継承するように変更されている。
   public class Circle : Drawer
   {
@@ -113,6 +113,202 @@ Bridgeパターンを利用することで、機能と実装を分離して、�
 Drawerクラスを橋渡しする事で、
 2次元描画と3次元描画で、同じ動作処理を個別にコーディングする必要がなくなり、
 コード自体の無駄が減り、拡張が比較的楽に出来るようになります。
+
+## サンプルコード（Ruby編）
+
+まずは、Bridgeパターンを使用しない場合のコードを紹介します
+
+```ruby
+# 抽象クラス
+class Charactor
+  def battle
+    raise '戦いを実装しなさい！'
+  end
+end
+
+class Fighter < Charactor
+  def battle
+    puts '剣でこうげき'
+  end
+end
+
+class Wizard < Charactor
+  def battle
+    puts 'メラを唱える'
+  end
+end
+```
+
+`Charactor` という抽象クラスを継承して、ファイターと魔法使いのサブクラスを作成します。 `battle` 抽象メソッドなのではサブクラスで実装を行っています。
+
+```ruby
+### 呼び出し側 ###
+figher = Fighter.new
+figher.battle
+# 剣でこうげき
+
+wizard = Wizard.new
+wizard.battle
+# メラを唱える
+```
+
+さらに「攻撃」以外に「回復」もできる新たなキャラクターを作成したくなったので、 `Charactor` クラスを拡張した `NewCharactor` クラスを作成しました。
+
+```ruby
+class NewCharactor < Charactor
+  def heal
+    raise '回復を実装しなさい！'
+  end
+end
+```
+
+この `NewCharactor` クラスには `battle` の実装はできませんので、  `NewCharactor` クラスを拡張する `NewFighter`, `NewWizard` クラスを作成するしてやります。
+
+```ruby
+class NewFighter < NewCharactor
+  def battle
+    puts '剣でこうげき'
+  end
+
+  def heal
+    puts 'やくそうで回復'
+  end
+end
+
+class NewWizard < NewCharactor
+  def battle
+    puts 'メラを唱える'
+  end
+
+  def heal
+    puts 'ホイミを唱える'
+  end
+end
+```
+
+呼び出し側はこんな感じになりました。
+
+```ruby
+fighter = NewFighter.new
+fighter.battle
+fighter.heal
+# 剣でこうげき
+# やくそうで回復
+
+wizard = NewWizard.new
+wizard.battle
+wizard.heal
+# メラを唱える
+# ホイミを唱える
+```
+
+そして、今度は「逃げる」というアクションをもった新しいキャラクターを追加することになったので `NewCharactor` を拡張する新たなクラスを作成します。というように、進化していく分だけ新しいクラスがどんどん増えることになり、いただけません。
+
+そのような場合に __Bridgeパターン__ が有効になります。
+
+Bridgeパターンを利用して「機能のクラス」と「実装のクラス」をそれぞれ別々に管理してクラスが膨大にならないようにしてみたいと思います。
+
+```ruby
+### 機能クラス ###
+class Charactor
+  # インスタンス変数を初期化
+  def initialize(implementor)
+    # implementorオブジェクト（実装者）を委譲しています
+    # この委譲が「機能」と「実装」を結ぶ架け橋となるため
+    # Bridgeパターンと呼ばれます
+    @implementor = implementor
+  end
+end
+
+# 機能クラスでは使用する機能を管理します
+class Fighter < Charactor
+  def battle
+    @implementor.battle
+  end
+end
+
+class Wizard < Charactor
+  def battle
+    @implementor.battle
+  end
+end
+
+# `NewFighter`は`heal`も使えます
+class NewFighter < Charactor
+  def battle
+    @implementor.battle
+  end
+
+  def heal
+    @implementor.heal
+  end
+end
+
+# `NewWizard`は省略します
+```
+
+続いて、実装クラスです。
+
+```ruby
+### 実装クラス ###
+class CharactorImplementor
+  def battle
+    raise '#battle を実装しなさい！'
+  end
+
+  def heal
+    raise '#heal を実装しなさい！'
+  end
+
+  # 新しい機能が追加されたら、実装クラスにも同じくメソッドを追加します
+  def ***
+    raise '#*** を実装しなさい！'
+  end
+end
+
+class FighterImplementor < CharactorImplementor
+  def battle
+    puts '剣でこうげき'
+  end
+
+  def heal
+    puts 'やくそうで回復'
+  end
+end
+
+class WizardImplementor < CharactorImplementor
+  def battle
+    puts 'メラを唱える'
+  end
+
+  def heal
+    puts 'ホイミを唱える'
+  end
+end
+```
+
+呼び出し側のコードです。  
+機能クラスを`new`する際に実行クラスのオブジェクトを渡してやります。
+
+```ruby
+fighter = Fighter.new(FighterImplementor.new)
+fighter.battle
+# 剣でこうげき
+
+wizard = Wizard.new(WizardImplementor.new)
+wizard.battle
+wizard.heal #healは使えません
+# メラを唱える
+# undefined method `heal' for #<Wizard:0x00000000020a7088> (NoMethodError)
+
+newfighter = NewFighter.new(FighterImplementor.new)
+newfighter.battle
+newfighter.heal
+# 剣でこうげき
+# やくそうで回復
+```
+
+このようにBridgeパターンを利用することで __機能の拡張__ と __実装の拡張__ を分けて考えることができるようになりました。これがこのパターンの特徴です。
 
 ## どのような時に使うのか
 Bridgeパターンを使う必要があると考えるきっかけとしては
