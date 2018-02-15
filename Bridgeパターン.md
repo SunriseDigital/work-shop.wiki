@@ -120,26 +120,26 @@ Drawerクラスを橋渡しする事で、
 
 ```ruby
 # 抽象クラス
-class Charactor
+class Character
   def battle
     raise '戦いを実装しなさい！'
   end
 end
 
-class Fighter < Charactor
+class Fighter < Character
   def battle
     puts '剣でこうげき'
   end
 end
 
-class Wizard < Charactor
+class Wizard < Character
   def battle
     puts 'メラを唱える'
   end
 end
 ```
 
-`Charactor` という抽象クラスを継承して、ファイターと魔法使いのサブクラスを作成します。 `battle` は抽象メソッドなのでサブクラスで実装を行っています。
+`Character` という抽象クラスを継承して、ファイターと魔法使いのサブクラスを作成します。 `battle` は抽象メソッドなのでサブクラスで実装を行っています。
 
 ```ruby
 ### 呼び出し側 ###
@@ -152,20 +152,20 @@ wizard.battle
 # メラを唱える
 ```
 
-さらに「攻撃」以外に「回復」もできる新たなキャラクターを作成したくなったので、 `Charactor` クラスを拡張した `NewCharactor` クラスを作成してやります。
+さらに「攻撃」以外に「回復」もできる新たなキャラクターを作成したくなったので、 `Character` クラスを拡張した `NewCharacter` クラスを作成してやります。
 
 ```ruby
-class NewCharactor < Charactor
+class NewCharacter < Character
   def heal
     raise '回復を実装しなさい！'
   end
 end
 ```
 
-この `NewCharactor` クラスに `battle` の実装はできませんので、  `NewCharactor` クラスを拡張する `NewFighter`, `NewWizard` クラスを作成してやることにします。
+この `NewCharacter` クラスに `battle` の実装はできませんので、  `NewCharacter` クラスを拡張する `NewFighter`, `NewWizard` クラスを作成してやることにします。
 
 ```ruby
-class NewFighter < NewCharactor
+class NewFighter < NewCharacter
   def battle
     puts '剣でこうげき'
   end
@@ -175,7 +175,7 @@ class NewFighter < NewCharactor
   end
 end
 
-class NewWizard < NewCharactor
+class NewWizard < NewCharacter
   def battle
     puts 'メラを唱える'
   end
@@ -202,7 +202,7 @@ wizard.heal
 # ホイミを唱える
 ```
 
-そして、今度は「逃げる」というアクションをもった新しいキャラクターを作成したくなったので `NewCharactor` を拡張する新たなクラスを作成してやることにします。
+そして、今度は「逃げる」というアクションをもった新しいキャラクターを作成したくなったので `NewCharacter` を拡張する新たなクラスを作成してやることにします。
 
 というように、これではキャラクターが進化していく度に新しいクラスをどんどん増やしていかなければならなくなり、いただけないのは明白です。
 
@@ -214,7 +214,7 @@ wizard.heal
 
 ```ruby
 ### 機能クラス ###
-class Charactor
+class Character
   # インスタンス変数を初期化
   def initialize(implementor)
     # implementorオブジェクト（実装者）を委譲しています
@@ -225,20 +225,20 @@ class Charactor
 end
 
 # 機能クラスでは使用する機能（インターフェイス）を管理します
-class Fighter < Charactor
+class Fighter < Character
   def battle
     @implementor.battle
   end
 end
 
-class Wizard < Charactor
+class Wizard < Character
   def battle
     @implementor.battle
   end
 end
 
 # `NewFighter`は`heal`も使えます
-class NewFighter < Charactor
+class NewFighter < Character
   def battle
     @implementor.battle
   end
@@ -255,7 +255,7 @@ end
 
 ```ruby
 ### 実装クラス ###
-class CharactorImplementor
+class CharacterImplementor
   def battle
     raise '#battle を実装しなさい！'
   end
@@ -270,7 +270,7 @@ class CharactorImplementor
   end
 end
 
-class FighterImplementor < CharactorImplementor
+class FighterImplementor < CharacterImplementor
   def battle
     puts '剣でこうげき'
   end
@@ -280,7 +280,7 @@ class FighterImplementor < CharactorImplementor
   end
 end
 
-class WizardImplementor < CharactorImplementor
+class WizardImplementor < CharacterImplementor
   def battle
     puts 'メラを唱える'
   end
