@@ -35,6 +35,8 @@ public abstract class TreeEntry
 
   // 引数のオブジェクトを追加するメソッド
   public abstract void Add(TreeEntry entry);
+  // 自分自身以下のオブジェクトを削除するメソッド
+  public abstract void Remove();
 
   public string Name
   {
@@ -46,8 +48,9 @@ public abstract class TreeEntry
 }
 ```
 
-* 抽象クラス[TreeEntry]にはAddメソッドを抽象メソッドとして定義しています
+* 抽象クラス[TreeEntry]にはAdd・Removeメソッドを抽象メソッドとして定義しています
 * Addメソッドは再帰的な構造を作るために必要であり、引数にTreeEntry型のオブジェクトを指定しているのがポイントです
+* Removeメソッドは、再帰的な構造に対応する為、Folderクラスでは中身を表すListをForeachで回します。
 
 ```csharp
 // フォルダクラス
@@ -65,7 +68,15 @@ public class Folder : TreeEntry
     // entryがフォルダでもファイルでもOK
     list.Add(entry);
   }
-}
+
+  public overwride void remove()
+  {
+    list.ForEach(item =>
+    {
+      // Folderクラスでも、Fileクラスでもどちらでも気にせずRemoveを呼べる。
+      item.Remove();
+    });
+  }}
 ```
 
 * フォルダクラスはTreeEntryクラスを継承して作成します
@@ -84,6 +95,11 @@ public class File : TreeEntry
     // 怒られます
     throw new Exception("子要素の作成はできません");
   }
+
+  public overwride void Remove()
+  {
+    // ファイル削除処理 
+  }
 }
 ```
 
@@ -101,12 +117,23 @@ subFolder.Add(new File("Compositeパターン"));
 
 Folder rootFolder = new Folder("ワークショップ");
 rootFolder.Add(subFolder);
+
+//全てのファイルを削除する場合
+rootFolder.Remove();
 ```
 
 * まず「デザインパターン」フォルダを作成して各種パターンファイルをそれぞれ追加します
 * 次に「ワークショップ」フォルダを作成して今度は「デザインパターン」フォルダを追加しています
+* 全削除の時は、中身がどういう状態なのかを全く気にする事無く、削除したいフォルダにRemoveを呼ぶだけです。
 
 このように追加するオブジェクトがフォルダなのかファイルなのかを意識することなく指定することが可能になりました
+
+この様にファイルとフォルダを想像すると、分かりやすいデザインパターンです。
+
+この他にも、以前のSdxで作成したHTMLタグを記述する為のクラスも、同じようにCompositeパターンを使っています。
+こちらも、サンプルとして貼っておきます。
+https://github.com/SunriseDigital/sdx/blob/master/models/Sdx/Html/TagComposite.php
+https://github.com/SunriseDigital/sdx/blob/master/models/Sdx/Html/TagLeaf.php
 
 ### Compositeパターンを用いる際の注意点
 
