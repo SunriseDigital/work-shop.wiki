@@ -134,8 +134,12 @@ rootFolder.Remove();
 
 この他にも、以前のSdxで作成したHTMLタグを記述する為のクラスも、同じようにCompositeパターンを使っています。
 こちらも、サンプルとして貼っておきます。
-https://github.com/SunriseDigital/sdx/blob/master/models/Sdx/Html/TagComposite.php
-https://github.com/SunriseDigital/sdx/blob/master/models/Sdx/Html/TagLeaf.php
+【抽象クラス】
+https://github.com/SunriseDigital/sdx/blob/master/models/Sdx/Html/Component.php#L195
+【divタグ・aタグ等、開始タグ・終了タグで構成されるタグを生成するクラス】
+https://github.com/SunriseDigital/sdx/blob/master/models/Sdx/Html/TagComposite.php#L72
+【imgタグ・inputタグ等、単体で構成されるタグを生成するクラス】
+https://github.com/SunriseDigital/sdx/blob/master/models/Sdx/Html/TagLeaf.php#L20
 
 ### Compositeパターンを用いる際の注意点
 
