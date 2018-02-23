@@ -71,7 +71,7 @@ public class Folder : TreeEntry
     list.Add(entry);
   }
 
-  public overwride void remove()
+  public overwride void Remove()
   {
     list.ForEach(item =>
     {
