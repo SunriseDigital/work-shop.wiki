@@ -10,7 +10,7 @@ Welcome to the work-shop wiki!
 - [x] 6. Prototype パターン
 - [x] 7. Builder パターン
 - [x] 8. AbstractFactory パターン
-- [x] 9. Bridge パターン
+- [ ] 9. Bridge パターン
 - [ ] 10. Strategy パターン
 - [ ] 11. Composite パターン
 - [x] 12. Decorator パターン
