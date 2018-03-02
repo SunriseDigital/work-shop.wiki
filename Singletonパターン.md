@@ -43,13 +43,32 @@ public sealed class Singleton
   }
 }
 ```
-
 - `sealed`修飾子を適用してSingletonクラスを継承できなくしています（明示的なものです）
 - instance というstaticなメンバ変数を持つようにしています
 - コンストラクタをprivateにしているので、`sealed`修飾子を用いなくても継承すればコンストラクタにアクセスできずコンパイルエラーになります
 - また、new演算子でのインスタンス生成もできません
 - Instanceプロパティを呼ぶことで生成したインスタンスを返すようにしています
 - メンバ変数 instance に生成したインスタンスを代入して返すようにしているので、これによって１度きりの生成が保証されるようになります
+
+Rubyだとこんな感じ
+``` Ruby
+class SingletonSample
+  @@singleton = nil
+  #クラスメソッドのプライペート化
+  private_class_method:new
+  
+  class << self
+    def instance
+      if @@singleton == nil
+        @@singleton = new
+      end
+      @@singleton
+    end 
+  end
+end
+```
+- クラス変数を宣言して、そこに生成したインスタンスを代入
+- private_class_methodにnewを指定することで、クラスメソッドのプライベート化をして外からアクセスできないようにする
 
 ```csharp
 /**
@@ -68,10 +87,26 @@ if (instance == instance2)
 
 
 ```
-
 - Singleton.Instanceプロパティを参照してインスタンスを取得してます
 - instance と instance2 にそれぞれSingletonクラスのインスタンスを代入して同一のインスタンスかどうかをチェックしています
 - Singletonクラスの外でnew演算子を使用したインスタンス生成はできないようにしている為、instance3へ代入しようとしているコードはエラーになります
+
+Rubyの方の結果はこんな感じ
+``` Ruby
+singleton1 = SingletonSample.instance
+singleton2 = SingletonSample.instance
+SingletonSample.new # private method `new' called for Singleton:Class (NoMethodError)
+p singleton1 == singleton2 # true 同じインスタンス
+```
+
+余談ですがRubyには標準でSingltonライブラリがあるので、実は下記だけで先ほどの例と同じことが実現できます。
+https://docs.ruby-lang.org/ja/latest/class/Singleton.html
+``` ruby
+require ‘singleton’
+class SingletonSample
+  include ‘Singleton’
+end
+```
 
 ## Singletonパターンの特徴
 
