@@ -100,6 +100,7 @@ p singleton1 == singleton2 # true 同じインスタンス
 ```
 
 余談ですがRubyには標準でSingltonライブラリがあるので、実は下記だけで先ほどの例と同じことが実現できます。
+
 https://docs.ruby-lang.org/ja/latest/class/Singleton.html
 ``` ruby
 require ‘singleton’
