@@ -5,7 +5,7 @@ Welcome to the work-shop wiki!
 - [x] 1. Iteratorパターン
 - [x] 2．Adapter パターン
 - [ ] 3．TemplateMethod パターン
-- [x] 4. FactoryMethod パターン
+- [ ] 4. FactoryMethod パターン
 - [ ] 5. Singleton パターン
 - [x] 6. Prototype パターン
 - [x] 7. Builder パターン
