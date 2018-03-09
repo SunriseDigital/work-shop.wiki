@@ -3,7 +3,8 @@
 FactoryMethodパターンはインスタンスの生成方法を親クラスで決めておき、実際のインスタンスの生成は子クラスに委譲するパターンです。
 
 ### サンプルコード
-
+`BuildSpeach()` が FactoryMethod になります。
+これを使ってインスタンスを生成する、という流れを親クラスで定義し、BuildSpeachの具体的な動作は子クラスが担当しています。
 
 ``` C#
 public abstract class Human
@@ -102,6 +103,8 @@ JapaneseとAmericanの親クラスであるHumanクラスで具体的な処理�
 
 
 ### まとめ
+以前にやった [TempleteMethod パターン](https://github.com/SunriseDigital/work-shop/wiki/TemplateMethod%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3) と考え方は同じかと感じました。TemplateMethodパターンでオブジェクトの生成動作を行わせるのがFactoryMethodパターンとも言えるのではないでしょうか。  
+
 FactoryMethodパターンでは、インスタンスの生成と具体的な処理を分離するため、何か具体的な処理を追加したい時の変更が容易になるのがメリットなのかなと思いました。
 今回でいうと下記の部分に何か処理を足したいときに、どのインスタンスが生成されるかを気にすることなく処理を足せるようなります。
 ``` C#
