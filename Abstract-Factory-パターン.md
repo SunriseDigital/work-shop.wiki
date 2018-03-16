@@ -1,11 +1,149 @@
 ## Abstract Factory パターン
 
+### 概要
+
+Abstract Factory を直訳すると「抽象的な工場」というような言葉になります。
+どういう事か簡単に言うと、
+```
+抽象クラスのインスタンス生成を専門に行うクラス（工場）を用意することで、
+一連のオブジェクト群を間違いなく生成するためのパターン。
+```
+という事だそうです。
+
+このAbstract Factoryの概要を知るのに、何となく分かりやすそうな例があったので記載してみます。
+例えば、
+「車」を作るプログラムをイメージしてみます。
+このブログラム上で、下記のように、タイヤとハンドルをセットする部分に注目したとすると。
+```C#
+car.addTire(new CarTire());
+car.addHandle(new CarHandle());
+```
+このような流れだとしましょう。
+たいていの場合問題ないのですが、プログラマーのふとしたミスで、
+車を作っているのに、自転車のタイヤを引数に渡してしまったとします。
+```C#
+car.addTire(new BicycleTire());
+car.addHandle(new CarHandle());
+```
+本当の作業でこんな間違いはそもそもありえませんが、
+プログラムを組み立てる上で、このように扱うオブジェクトを間違える可能性は有りえます。
+このようなミスを無くす為に、上記のように、carクラスに、Tireクラスをセットする作業自体を、
+専用のクラスに任せてしまう。
+というのが、AbstractFactoryと呼ばれるデザインパターンの概要のようです。
+
+これ以外にも、Abstract Factoryの特徴として、
+```
+ 「Factory Method + ポリモーフィズム」
+```
+こんな表現をしている人もいました。
+Factory Methodのように、抽象クラスが動作の定義を決めていて、
+それに併せて子クラスが実際の動作を決める。という流れに、
+更に、複数の異なる型に対して共通のインタフェースを提供することを目的とした物。
+のようです。
+
+下記で以前記述していたサンプルコードはFactory Methodとの比較用のコードなので、
+AbstractFactoryパターン単体のサンプルも書いてみようと思います。
+それぞれのメソッド内の処理等は長くなってしまうので、割愛します。代わりに実行結果を記載しています。
+
+```C#
+public class Client
+{
+  public static void Main()
+  {
+    Human japanese = new Japanese();
+    Japanese taro = japanese.setName(new JapaneseName("山田", "太郎"));
+    taro.setLanguage(new JapaneseLanguage())
+    taro.Speach(); // 私の名前は「山田太郎」です。
+
+    Human american = new American();
+    American taro = american.setName(new AmericanName("Smith", "John"));
+    taro.setLanguage(new AmericanLanguage())
+    taro.Speach(); // My name is "John Smith".
+  }
+}
+```
+基本的に、この流れで問題は無いと思います。
+ただ、前述した車のタイヤのコードのように、上記でセットするクラスを間違えてしまったらどうなるでしょうか？
+おそらく``My name is "太郎 山田".``というように表示されてしまうと思います。
+このような事を防ぐ為に、JapaneseやAmericanを扱う（生成する）専用ののクラスを使う事にします。
+
+```C#
+public class JapaneseFactory
+{
+	private String first_name;
+	private String second_name;
+    public static void Main(String firstName, String SecondName)
+    {
+		first_name = firstName;
+		second_name = SecondName;
+	}
+	
+	public Name getName()
+	{
+		return new JapaneseName(Name)
+	}
+	
+	public Language getLanguage()
+	{
+		return new JapaneseLanguage();
+	}
+}
+
+public class AmericanFactory
+{
+	private String first_name;
+	private String second_name;
+    public static void Main(String firstName, String SecondName)
+    {
+		first_name = firstName;
+		second_name = SecondName;
+	}
+	
+	public Name getName()
+	{
+		return new AmericanName(first_name, second_name)
+	}
+	
+	public Language getLanguage()
+	{
+		return new AmericanLanguage();
+	}
+}
+
+public class Client
+{
+  public static void Main()
+  {
+  	factory = JapaneseFactory("山田", "太郎");
+    Human japanese = new Japanese();
+    Japanese taro = japanese.setName(factory.getName());
+    taro.setLanguage(factory.getLanguage())
+    taro.Speach(); // 私の名前は「山田太郎」です。
+
+  	factory = JapaneseFactory("山田", "太郎");
+    Human american = new American();
+    American taro = american.setName(factory.getName());
+    taro.setLanguage(factory.getLanguage())
+    taro.Speach(); // My name is "John Smith".
+  }
+}
+```
+このように、国別の人を表すオブジェクトを生成する専用クラスを使う事によって、
+国別の仕様を全く気にせず、目的のFactoryクラスを生成するだけで、
+挨拶文が間違いなく、確実に作る事が出来るようになりました。
+
+この他にも、Factory Methodと酷似している為、
+下記に２つのデザインパターンの違いを記載していますので、参考にしてください。
+
+### Factory Method パターンとの違い
+
+Abstruct Factory メソッドの説明をするのに、
+Factory Methodパターンと比較して説明されているのをよく見かけます。
+
 ※ [Factory Method パターン](https://github.com/SunriseDigital/work-shop/wiki/Factory-Method%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3) と合わせてご覧ください。
 
 FactoryMethodパターンはインスタンスの生成方法を親クラスで決めておき、実際のインスタンスの生成は子クラスに委譲するパターンです。  
-Abstract Factoryも基本的には同じですが、名前のとおりより抽象化がされるパターンになります。
-Factory Method パターンでも抽象化が行われていないわけではないので、このあたりが｢何が違うの？｣と思われる点と思われます。
-
+Abstract Factoryも基本的には同じですが、名前の通りより抽象化がされるパターンになります。
 簡潔にまとめてしまうと以下がこれらの違いと考えます。
 
 - **Factory Method**
@@ -16,10 +154,7 @@ Factory Method パターンでも抽象化が行われていないわけでは�
 違いをサンプルコードで表現してみます。
 クライアントコードの差異で確認するのが一番わかりやすそうなのでクライアントコードで書いてみます。
 
-## サンプルコード
-先に具体的な違いを言ってしまいますと、Factory Method での **2種類の人間のインスタンスを生成する** という流れ自体を  
-さらに別のクラスに委譲している点が異なります。クライアントコードではFactoryクラスを直接生成しません。
-Japaneseのインスタンスを必ず先に生成する、というようなことができるようになります。
+### サンプルコード
 
 ```C#
 /// <summary>
@@ -40,7 +175,10 @@ public class Client
     johnIntro.Print();
   }
 }
+```
+ここまでがFactory Methodパターンの使用する際のコードです。
 
+```C#
 /// <summary>
 /// Abstract Factory パターンのクライアントコード
 /// </summary>
@@ -88,7 +226,7 @@ public class ConcreteHumanCreator : IHumansCreator
 
 ```
 
-## このパターンのメリット
+### このパターンのメリット
 複数のオブジェクトの生成動作を1つのクラスに集約できる、Factory Method の隠蔽にもなる、ということで
 結果としてはクライアントコードの見通しが良くなることがメリットと考えます。
 Factoryメソッドをクライアントで複数呼ぶようなことがある場合にクライアントコード側で
