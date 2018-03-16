@@ -68,7 +68,14 @@ public class Client
 このような事を防ぐ為にAbstractFactoryパターンを活用して、下記のようなサンプルを書いてみました。
 
 ```C#
-public class JapaneseFactory
+// Factoryクラス共通のインターフェイス
+public interface IHumanFactory
+{
+  public Language getLanguage();
+  public Name getName();
+}
+
+public class JapaneseFactory : IHumanFactory
 {
   private String first_name;
   private String second_name;
@@ -89,7 +96,7 @@ public class JapaneseFactory
   }
 }
 
-public class AmericanFactory
+public class AmericanFactory : IHumanFactory
 {
   private String first_name;
   private String second_name;
@@ -120,7 +127,7 @@ public class Client
     taro.setLanguage(factory.getLanguage())
     taro.Speach(); // 私の名前は「山田太郎」です。
 
-    factory = JapaneseFactory("山田", "太郎");
+    factory = JapaneseFactory("Smith", "John");
     Human american = new American();
     American taro = american.setName(factory.getName());
     taro.setLanguage(factory.getLanguage())
@@ -131,6 +138,12 @@ public class Client
 このように、国別の人を表すオブジェクトを生成する専用クラスを使う事によって、
 国別の仕様を全く気にせず、目的のFactoryクラスを生成するだけで、
 挨拶文が間違いなく、確実に作る事が出来るようになりました。
+更にコードを見れば分かる通り、複数のクラスが、同じメソッドから別のデータを呼び出している為、
+コード部分も複雑にならずに済んでいる上、
+複数のオブジェクトに共通のインターフェイスを提供する事が出来ているので、
+先程の「Factory Methodパターン + ポリモーフィズム」という事も、表されているように思います。
+
+---
 
 この他にも、Factory Methodと酷似している為、
 下記に２つのデザインパターンの違いを記載していますので、参考にしてください。
