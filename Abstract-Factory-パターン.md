@@ -70,57 +70,57 @@ public class Client
 ```C#
 public class JapaneseFactory
 {
-	private String first_name;
-	private String second_name;
-    public static void Main(String firstName, String SecondName)
-    {
-		first_name = firstName;
-		second_name = SecondName;
-	}
+  private String first_name;
+  private String second_name;
+  public static void Main(String firstName, String SecondName)
+  {
+    first_name = firstName;
+    second_name = SecondName;
+  }
+
+  public Name getName()
+  {
+    return new JapaneseName(Name)
+  }
 	
-	public Name getName()
-	{
-		return new JapaneseName(Name)
-	}
-	
-	public Language getLanguage()
-	{
-		return new JapaneseLanguage();
-	}
+  public Language getLanguage()
+  {
+    return new JapaneseLanguage();
+  }
 }
 
 public class AmericanFactory
 {
-	private String first_name;
-	private String second_name;
-    public static void Main(String firstName, String SecondName)
-    {
-		first_name = firstName;
-		second_name = SecondName;
-	}
+  private String first_name;
+  private String second_name;
+  public static void Main(String firstName, String SecondName)
+  {
+    first_name = firstName;
+    second_name = SecondName;
+  }
 	
-	public Name getName()
-	{
-		return new AmericanName(first_name, second_name)
-	}
-	
-	public Language getLanguage()
-	{
-		return new AmericanLanguage();
-	}
+  public Name getName()
+  {
+    return new AmericanName(first_name, second_name)
+  }
+
+  public Language getLanguage()
+  {
+    return new AmericanLanguage();
+  }
 }
 
 public class Client
 {
   public static void Main()
   {
-  	factory = JapaneseFactory("山田", "太郎");
+    factory = JapaneseFactory("山田", "太郎");
     Human japanese = new Japanese();
     Japanese taro = japanese.setName(factory.getName());
     taro.setLanguage(factory.getLanguage())
     taro.Speach(); // 私の名前は「山田太郎」です。
 
-  	factory = JapaneseFactory("山田", "太郎");
+    factory = JapaneseFactory("山田", "太郎");
     Human american = new American();
     American taro = american.setName(factory.getName());
     taro.setLanguage(factory.getLanguage())
