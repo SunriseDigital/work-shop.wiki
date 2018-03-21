@@ -10,17 +10,18 @@ Adapterは適合させるものという意味。
 
 ```C#
 public class Fare {
-　 public int BasicFare { get; set; }
 
-   public Fare(int basicFare)
-   {
-     BasicFare = basicFare;
-   }
+  public int BasicFare { get; set; }
 
-   public int GetChildFare()
-   {
-     return BasicFare / 2;
-   }
+  public Fare(int basicFare)
+  {
+    BasicFare = basicFare;
+  }
+
+  public int GetChildFare()
+  {
+    return BasicFare / 2;
+  }
 }
 ```
 
@@ -40,12 +41,11 @@ FareクラスはIPrintFareのインタフェースを実装していないので
 ### 継承を使ったサンプルコード
 Adapterクラス
 ```C#
- public class FareData : Fare, IPrintFare {
+public class FareData : Fare, IPrintFare {
 
- public FareData(int basicFare)
-  : base(basicFare)
- {
- }
+  public FareData(int basicFare) : base(basicFare)
+  {
+  }
 
   public void PrintBasicFare()
   {
@@ -59,6 +59,7 @@ Adapterクラス
 }
 
 public class Print {
+
   public static void Main()
   {
     IPrintFare printFare = new FareData(500);
@@ -81,12 +82,13 @@ public abstract class PrintFare {
 Adapterクラス
 ```C#
 public class FareData : PrintFare {
+
   private Fare fare;
 
   public FareData(int basicFare)
-   {
-     fare = new Fare(basicFare);
-   }
+  {
+    fare = new Fare(basicFare);
+  }
 
   public override void PrintBasicFare()
   {
@@ -102,9 +104,10 @@ public class FareData : PrintFare {
 
 ``` C#
 public class Print {
+
   public static void Main()
   {
-    IPrintFare printFare = new FareData(500);
+    PrintFare printFare = new FareData(500);
     printFare.PrintBasicFare(); //通常料金は500円です
     printFare.PrintChildFare(); //子ども料金は250円です
   }
