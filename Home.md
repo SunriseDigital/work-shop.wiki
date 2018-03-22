@@ -3,7 +3,7 @@ Welcome to the work-shop wiki!
 ## Progress
 
 - [x] 1. Iteratorパターン
-- [x] 2．Adapter パターン
+- [ ] 2．Adapter パターン
 - [ ] 3．TemplateMethod パターン
 - [ ] 4. FactoryMethod パターン
 - [ ] 5. Singleton パターン
