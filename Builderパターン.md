@@ -38,10 +38,8 @@ public class Client
 {
   public static void Main()
   {
-    string result = "";
-    Director director = new Director(new ConcreteBuilder());
-    result = (string)director.Run();
-    Console.Write(result); 
+    Director plainDirector = new Director(new PlainTextBuilder());
+    Console.Write(plainDirector.Build());
   }
 }
 ```
@@ -59,11 +57,13 @@ public class Director
     this.builder = builder;
   }
 
-  public string Run()
+  public string Build()
   {
-    builder.GenTimeStamp();
+    builder.Start();
     builder.GenTitle("最近のできごと");
+    builder.GenTimeStamp();
     builder.GenBody("10年使ったプリンターを買い換えました。");
+    builder.End();
     return builder.GetResult();
   }
 }
@@ -78,13 +78,15 @@ public interface IBuilder
   void GenTimeStamp();
   void GenTitle(string str);
   void GenBody(string str);
+  void Start();
+  void End();
   string GetResult();
 }
 ```
 ### ConcreteBuilder (具体的な建築者)
 実際に建築を行うクラスです。
 ```C#
-public class ConcreteBuilder : IBuilder
+public class PlainTextBuilder : IBuilder
 {
   private StringBuilder sb = new StringBuilder();
 
@@ -103,6 +105,16 @@ public class ConcreteBuilder : IBuilder
     sb.Append("本文: " + str + Environment.NewLine);
   }
 
+  public void Start()
+  {
+    sb.Append("======================" + Environment.NewLine);
+  }
+
+  public void End()
+  {
+    sb.Append("======================");
+  }
+
   public string GetResult()
   {
     return sb.ToString();
@@ -113,8 +125,73 @@ public class ConcreteBuilder : IBuilder
 ## このパターンのメリット
 複雑な生成手順を簡略化できます。  
 今回のサンプルコードでメリットを説明するならば、例えば **StringBuilder の使い方をよく知らない** という人は  
-Director.Run() を呼ぶだけで、中で StringBuilder を使って目的の文字列を生成してくれる という恩恵を享受することができます。
+Director.Build() を呼ぶだけで、中で StringBuilder を使って目的の文字列を生成してくれる という恩恵を享受することができます。
+
+また今回の例でいうとIBuilderのインターフェースを実装しているクラスを増やし、そのクラスに処理の実装を追加すればDirectorクラスには変更を加えずに正しく処理することができます。
+
+``` C#
+public class HtmlBuilder : IBuilder
+{
+  private StringBuilder sb = new StringBuilder();
+
+  public void GenTimeStamp()
+  {
+    sb.Append("<div>日時: " + DateTime.Now.ToString("yyyy年MM月dd日 HH時mm分ss秒") + "</div>");
+  }
+
+  public void GenTitle(string str)
+  {
+    sb.Append("<head><title>件名: " + str + "</title></head>");
+  }
+
+  public void GenBody(string str)
+  {
+    sb.Append("<body>本文: " + str + "<br>");
+  }
+
+  public void Start()
+  {
+    sb.Append("<html>");
+  }
+
+  public void End()
+  {
+    sb.Append("</body></html>");
+  }
+
+  public string GetResult()
+  {
+    return sb.ToString();
+  }
+}
+```
+  
+クライアントコードでは新しく追加したHtmlBuilderのインスタンスを生成して、Directorクラスに渡すだけです。
+``` C#
+public class Client
+{
+  public static void Main()
+  {
+    Director plainDirector = new Director(new PlainTextBuilder());
+    Director htmlDirector = new Director(new HtmlBuilder());
+
+    Console.Write(plainDirector.Build());
+    //======================
+    //件名: 最近のできごと
+    //本文: 10年使ったプリンターを買い換えました。
+    //日時: 2018年03月29日 12時48分36秒
+    //======================
+
+    Console.Write(htmlDirector.Build());
+    //<html><head><title>件名: 最近のできごと</title></head><body>本文: 10年使ったプリンターを買い換えました。<br><div>日時: 2018年03月30日 00時11分13秒</div></body></html>
+  }
+}
+```
 
 ## 雑感
 なんとなく [Facadeパターン](https://github.com/SunriseDigital/work-shop/wiki/Facade%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3) とも近いように感じました。
-
+  
+※追記  
+サンプルコードのDirectorクラスのRunメソッドはTemplateMethodパターンと似ていると思いました。  
+異なる点はTemplateMethodパターンは抽象クラスで処理のアルゴリズムを決めるのに対して、BuilderパターンではDiretorとなるクラスでアルゴリズムが決められていることでしょうか。  
+基本的な考え方は同じだと思います。
