@@ -24,9 +24,9 @@ Builder とは **構築者** あるいは **建築者** という意味です。
 ### 建築(Build)したいもの
 例えば下記のようなコメント文字列を最終的に生成したい、とします。
 ```
-日時: xxxx年xx月xx日 xx時xx分xx秒
 件名: 最近のできごと
 本文: 10年使ったプリンターを買い換えました。
+日時: xxxx年xx月xx日 xx時xx分xx秒
 ```
 
 ### Client(依頼者)
@@ -61,8 +61,8 @@ public class Director
   {
     builder.Start();
     builder.GenTitle("最近のできごと");
-    builder.GenTimeStamp();
     builder.GenBody("10年使ったプリンターを買い換えました。");
+    builder.GenTimeStamp();
     builder.End();
     return builder.GetResult();
   }
