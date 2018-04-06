@@ -8,7 +8,7 @@ Welcome to the work-shop wiki!
 - [ ] 4. FactoryMethod パターン
 - [ ] 5. Singleton パターン
 - [x] 6. Prototype パターン
-- [x] 7. Builder パターン
+- [ ] 7. Builder パターン
 - [x] 8. AbstractFactory パターン
 - [ ] 9. Bridge パターン
 - [ ] 10. Strategy パターン
