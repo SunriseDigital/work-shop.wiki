@@ -39,7 +39,7 @@ public abstract class Employee
   
   protected abstract bool Decide(Item item);
   
-　 private void Permit(Item item)
+  private void Permit(Item item)
   {
     Console.WriteLine(string.Format("{0}が{1}円の{2}の購入を許可をしました", Name, item.Price, item.Name));
   }
@@ -52,10 +52,10 @@ public abstract class Employee
 
 public class Staff : Employee
 {
-　  public Staff(string name) : base(name)
-　  {
+  public Staff(string name) : base(name)
+  {
 　  
-　  }
+  }
     
   protected override bool Decide(Item item)
   {
@@ -160,6 +160,15 @@ Davidが250000円のマッサージチェアの購入を許可をしました
 ### Chain Of Responsibilityパターンのメリット
 各クラスは自分の責任で判断できるものを処理し、処理できないものに関しては次の責任者に判断を任せるという役割が明確になる。<br>
 要求を処理するオブジェクトを自動で割り当てることができるので、クライアントコード側は特に各オブジェクトの責任を意識することなく、処理したい要求を投げるだけで良い。
+
+もし、Chain Of Responsibilityパターンを使わずに上記実行結果のように **どのアイテムの購入が許可されたのか、それぞれ誰が許可を出したのか** を出力しようとするなら、
+
+- 担当者の分岐
+- 担当者毎による判定
+- 各item分のループ
+
+を1箇所でまとめて書くことになる。そうなるととif文やループのネストが深くなりることが想像に難くない。<br>
+複雑な条件分岐を責任者を分けることによってわかりやすくする手法とも言えると考えました。
 
 ### 注意点
 連鎖が深くなると、どのオブジェクトがどの処理を行なっているのかわかりにくくなり返って可読性や保守性が落ちることもある。
