@@ -77,6 +77,7 @@ http://www.htmq.com/html5/footer.shtml
 
 > 直近のセクションのフッタであることを示す際に使用します。
 
+※sectionタグの中でも使用可
 
 以下は具体的な使い方です。
 
