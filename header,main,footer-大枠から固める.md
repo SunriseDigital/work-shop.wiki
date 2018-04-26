@@ -72,7 +72,7 @@ http://www.html5.jp/tag/elements/main.html
 > ドキュメントやアプリケーションの body のメインコンテンツを表します。
 
 
-### footer　※実は各sectionタグの中でも使用可
+### footer　※実は各セクションタグの中でも使用可
 http://www.htmq.com/html5/footer.shtml
 
 > 直近のセクションのフッタであることを示す際に使用します。
