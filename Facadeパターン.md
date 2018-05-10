@@ -31,7 +31,7 @@ class Afternoon
 {
   public string GetMeal()
   {
-    return "カレー"
+    return "カレー";
   }
 
   public string GetDrink()
