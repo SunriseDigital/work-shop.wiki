@@ -90,7 +90,7 @@ class SavingMoney
 車を動かすための流れをクラスにしてみました。
 
 ```Ruby
-class Car
+class CarSystem
   def initialize
     @accelerator = Accelerator.new
     @engine = Engine.new
