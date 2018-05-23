@@ -1,5 +1,9 @@
 ## Commandパターン
 
+あるオブジェクトに対して要求を送る場合、そのオブジェクトのメソッドを呼び出してやると思います。  
+色々な要求を送ろうとすれば、メソッドの引数の数や種類が増えていくことになり、それには限界があります。  
+そこで、その要求自体をオブジェクトにしてしまい、そのオブジェクトを引数に渡すようにします。それがCommandパターンです。  
+
 Commandクラスは、その名の通り、コマンド（動作）や関連するデータをクラス等のオブジェクトにしておく事で、データの保持、後々の改善・変更、動作内での、データの修正や復元等、データの置き場所や処理をまとめる事で、利点を生む為のパターンのようです。
 
 ## サンプルコード
@@ -85,7 +89,7 @@ public class Controller
     public void ShopPage()
     {
     	//省略
-    	
+
         //所持ポイント取得
         Api Api3 = new Api("GetPointData");
         Result["point_data"] = Api.Request();
@@ -99,7 +103,7 @@ public class Api
     Public Api(string type)
     {
        //省略
-       
+
         else if(Type == "GetPointData")
         {
             api.Url.AddParam("function", "get-point-data");
@@ -163,7 +167,7 @@ public class ApiPointCoupon : Base
         api.Url.AddParam("stat", "1");
         api.Url.AddParam("shop_id", "1394");
     }
-    
+
     public Sdx.Data.TreeJson Request()
     {
         var result = api.SendRequest();
@@ -221,6 +225,137 @@ Commandパターンの利点は、動作とそこに必要なパラメータを�
 
 この他にも、Commandパターンには特性上生まれる利点がいくつかあるようなので、下記に記載します。
 
+## サンプルコード（Ruby編）
+
+主人がリモコンを通じて家事手伝いロボットに命令を行うというコードでCommandパターンを説明してみます。
+
+登場人物 | クラス
+:-|:-
+主人|Master (Client)
+リモコン|Controller (Invoker)
+ロボット|Robot (Receiver)
+命令|Command (Concreate Command)
+
+* 主人は、リモコンを操作してロボットに料理や洗濯を実行させます
+* リモコンは、主人からの要求を受けて命令（コマンド）を実行します
+* ロボットは、命令通りに動作します
+
+### Robotクラス
+
+```ruby
+class Robot
+  def do_cooking
+    # 料理をつくる
+  end
+
+  def do_washing
+    # 洗濯をする
+  end
+
+  def cancel_cooking
+    # 料理をやめる
+  end
+
+  def cancel_washing
+    # 洗濯をやめる
+  end
+end
+```
+
+### Commandクラス
+
+このパターンのメインとなるクラスです。  
+ロボットに命令（コマンド）を実行させます。  
+ここには色々な動作を定義することができます。料理や洗濯以外の動作もオブジェクトとして扱うことが可能です。
+
+```ruby
+class Command
+  def initialize
+    @robot = Robbot.new()
+  end
+
+  def do; end
+  def cancel; end
+end
+
+class CookingCommand < Command
+  def do
+    @robot.do_cooking
+  end
+
+  def cancel
+    @robot.cancel_cooking
+  end
+end
+
+class WashingCommand < Command
+  def do
+    @robot.do_washing
+  end
+
+  def cancel
+    @robot.cancel_washing
+  end
+end
+```
+
+### Controllerクラス
+
+主人から受け取った要求を実行するクラスです。  
+要求自体をオブジェクトにして、そのオブジェクトを引数に渡すようにしています。これがCommandパターンです。
+
+```ruby
+class Controller
+  def cooking
+    command = CookingCommand.new
+    do(commnd)
+  end
+
+  def washing
+    command = WashingCommand.new
+    do(command)
+  end
+
+  def cancel
+    @previous_command.cancel
+  end
+
+  private
+    def do(command)
+      command.do
+      @previous_command = command
+    end
+end
+```
+
+### Masterクラス
+
+主人がコントローラを操作するクラスです。
+
+```ruby
+class Master
+  def initialize
+    @controller = Controller.new
+  end
+
+  def cooking
+    @controller.cooking
+  end
+
+  def washing
+    @controller.washing
+  end
+
+  def cancel
+    @controller.cancel
+  end
+end
+```
+
+* 上記のサンプルは要求の呼び出しと実行を別々のオブジェクトで管理しているのでメンテナンスのしやすさを実現しています。
+* 複数のコマンドオブジェクトを組み合わせて命令を実行することが可能になります。
+* また、新しいコマンドを簡単に追加することが可能です。
+
 ## Commandパターンの利点
 * Commandクラスは、必要なパラメータの一時格納場所として便利。呼び出しのためのパラメータを集めて、後で使用するために保存しておくことができる。
 * クラスは動作に関連したコードとデータを集める場所として便利。Commandクラスはたとえば名前や機能を呼び出したユーザーについての情報を保持し、処理の内容をログに残したり、保持している情報を元に様々な機能を実装する事が出来る。
@@ -232,4 +367,3 @@ Commandパターンの利点は、動作とそこに必要なパラメータを�
 ただ、Wikiにもありましたが、Commandパターンを使う為にコードを変更すると、記述するコード量が増える事になる為、Commandパターンを使用する場合は、それなりの理由がある場合のみにしておいた方がいい。という記述がありました。
 
 今回のサンプルコードは、正直Commandパターンを理解するには向いていない構造のように思いますが、サンプルコードのようにコードを変更する事で、Commandパターンを実現出来る。という所で、このサンプルを選択させてもらいました。もっと良いサンプルがあれば、変えてみたいと思います。
-
