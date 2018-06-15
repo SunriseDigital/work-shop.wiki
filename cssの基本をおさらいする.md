@@ -33,7 +33,7 @@ CSSには詳細度というものがあり
 
 !important
 ```css
-.name {color: red: !important;}
+.name {color: red; !important}
 ```
 
 インライン記述
@@ -43,12 +43,12 @@ CSSには詳細度というものがあり
 
 IDセレクタ
 ```html
-<div id="color: red;">
+<div id="main">
 ```
 
 classセレクタ/属性・疑似クラス
 ```css
-.name class {}
+.name {}
 a[title] {}
 a[href="https://example.org"] {}
 :hover {}
