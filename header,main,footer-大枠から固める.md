@@ -62,18 +62,18 @@
 更にそれらを囲う大枠のタグが以下の3つです。  
 
 ### header
-http://www.htmq.com/html5/header.shtml
+「HTML5タグリファレンス」header
 
 > イントロダクションやナビゲーショングループであることを示す際に使用します。
 
 ### main
-http://www.html5.jp/tag/elements/main.html
+「HTML5タグリファレンス」main
 
 > ドキュメントやアプリケーションの body のメインコンテンツを表します。
 
 
 ### footer　※実は各セクションタグの中でも使用可
-http://www.htmq.com/html5/footer.shtml
+「HTML5タグリファレンス」footer　
 
 > 直近のセクションのフッタであることを示す際に使用します。
 
