@@ -277,6 +277,10 @@ class Client
     //装飾パターンその1 + その3
     var multiDec = new Decorator1() { Component = dec3 };
     multiDec.Write();
+
+    //gomoさんからお題解答例
+    var answer = new Decorator2() { Component = multiDec };
+    answer.Write();
   }
 }
 ```
@@ -294,10 +298,15 @@ class Client
 --------------
 ※注：吾輩は猫ではない。
 --------------
+☆★☆★☆★☆★☆★
+--------------
+※注：吾輩は猫ではない。
+--------------
+☆★☆★☆★☆★☆★
 ```
 
 paiza.io に上げて実行できるようにしてみました。<br>
-https://paiza.io/projects/0pc5kFmZc_Gw58BTPrCZpA
+https://paiza.io/projects/6OkWEpqIv9csRQg7Ugvc8w
 
 このように、元のインターフェースは変えずに外側にどんどん飾りつけを増やしていける、ということがポイントかと思います。
 
