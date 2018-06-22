@@ -193,9 +193,9 @@ using System.Linq;
 /// <summary>
 /// インターフェース
 /// </summary>
-public abstract class IComponent
+public interface IComponent
 {
-  public abstract void Write();
+  void Write();
 }
 
 /// <summary>
@@ -204,7 +204,7 @@ public abstract class IComponent
 public class PlainComponent : IComponent
 {
   public string Text { get; set; }
-  public override void Write()
+  public void Write()
   {
     Console.WriteLine(Text);
   }
@@ -216,7 +216,7 @@ public class PlainComponent : IComponent
 public class Decorator1 : IComponent
 {
   public IComponent Component { get; set; }
-  public override void Write()
+  public void Write()
   {
     Console.WriteLine("--------------");
     Component.Write();
@@ -230,7 +230,7 @@ public class Decorator1 : IComponent
 public class Decorator2 : IComponent
 {
   public IComponent Component { get; set; }
-  public override void Write()
+  public void Write()
   {
     Console.WriteLine("☆★☆★☆★☆★☆★");
     Component.Write();
@@ -244,7 +244,7 @@ public class Decorator2 : IComponent
 public class Decorator3 : IComponent
 {
   public IComponent Component { get; set; }
-  public override void Write()
+  public void Write()
   {
     Console.Write("※注：");
     Component.Write();
@@ -282,7 +282,22 @@ class Client
 ```
 
 実行結果はこのようになります。<br>
-https://paiza.io/projects/8EVhdicO-uSIPDWj375dUg
+```
+吾輩は猫ではない。
+--------------
+吾輩は猫ではない。
+--------------
+☆★☆★☆★☆★☆★
+吾輩は猫ではない。
+☆★☆★☆★☆★☆★
+※注：吾輩は猫ではない。
+--------------
+※注：吾輩は猫ではない。
+--------------
+```
+
+paiza.io に上げて実行できるようにしてみました。<br>
+https://paiza.io/projects/0pc5kFmZc_Gw58BTPrCZpA
 
 このように、元のインターフェースは変えずに外側にどんどん飾りつけを増やしていける、ということがポイントかと思います。
 
