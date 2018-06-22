@@ -182,5 +182,110 @@ public class SeniorMember : IMember
 
 このように、Decoratorパターンを使用した場合``GetName``と``GetPrice``の中で、それぞれコンストラクタで渡された元の会員クラスの金額に、自分の割引額を割り引くだけの処理で、元の機能を何も変更せずに、新しい会員の金額計算や名前を生成する事が出来ています。
 
-Decoratorパターンは、このように、機能を上乗せしたい場合や、元の機能に新しく機能を付けたい場合に役立つデザインパターンではないでしょうか。
+### Decoratorパターンサンプル2
+サンプルをもう1つ作ってみました。<br>
+デザインパターンの名前のとおり装飾を行うコードです。
+```C#
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+/// <summary>
+/// インターフェース
+/// </summary>
+public abstract class IComponent
+{
+  public abstract void Write();
+}
+
+/// <summary>
+/// 具象クラス
+/// </summary>
+public class PlainComponent : IComponent
+{
+  public string Text { get; set; }
+  public override void Write()
+  {
+    Console.WriteLine(Text);
+  }
+}
+
+/// <summary>
+/// 装飾その1
+/// </summary>
+public class Decorator1 : IComponent
+{
+  public IComponent Component { get; set; }
+  public override void Write()
+  {
+    Console.WriteLine("--------------");
+    Component.Write();
+    Console.WriteLine("--------------");
+  }
+}
+
+/// <summary>
+/// 装飾その2
+/// </summary>
+public class Decorator2 : IComponent
+{
+  public IComponent Component { get; set; }
+  public override void Write()
+  {
+    Console.WriteLine("☆★☆★☆★☆★☆★");
+    Component.Write();
+    Console.WriteLine("☆★☆★☆★☆★☆★");
+  }
+}
+
+/// <summary>
+/// 装飾その3
+/// </summary>
+public class Decorator3 : IComponent
+{
+  public IComponent Component { get; set; }
+  public override void Write()
+  {
+    Console.Write("※注：");
+    Component.Write();
+  }
+}
+
+/// <summary>
+/// クライアントコード
+/// </summary>
+class Client
+{
+  static void Main(string[] args)
+  {
+    //装飾なしのプレーンな出力
+    var plain = new PlainComponent() { Text = "吾輩は猫ではない。"};
+    plain.Write();
+ 
+    //装飾パターンその1
+    var dec1 = new Decorator1() { Component = plain };
+    dec1.Write();
+ 
+    //装飾パターンその2
+    var dec2 = new Decorator2() { Component = plain };
+    dec2.Write();
+
+    //装飾パターンその3
+    var dec3 = new Decorator3() { Component = plain };
+    dec3.Write();
+
+    //装飾パターンその1 + その3
+    var multiDec = new Decorator1() { Component = dec3 };
+    multiDec.Write();
+  }
+}
+```
+
+実行結果はこのようになります。<br>
+https://paiza.io/projects/8EVhdicO-uSIPDWj375dUg
+
+このように、元のインターフェースは変えずに外側にどんどん飾りつけを増やしていける、ということがポイントかと思います。
+
+## まとめ
+Decoratorパターンは、このように、機能を上乗せしたい場合や、元の機能に新しく機能を付けたい場合に役立つデザインパターンではないでしょうか。ただし、注意しないとクラスが増えすぎてしまう恐れがあるため、機能の粒度やそもそもこのデザインパターンを使うべきかはケースバイケースで一考の余地があるかと思います。
 
