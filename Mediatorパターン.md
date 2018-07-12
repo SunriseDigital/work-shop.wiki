@@ -85,6 +85,60 @@ public class MainClass
 }
 ```
 
+### サンプルコード（Ruby on Rails）
+```Ruby
+class Mediator
+  @colleagues = []
+  def add_colleague(colleague)
+    @colleagues.push(colleague.name);
+  end
+
+  def consultation(requester, worker)
+    if !@colleagues.include?(worker.name)
+      puts "#{requester.name}から#{worker.name}に仕事を依頼しました。" 
+      @colleagues.delete(worker.name)
+    else
+      puts "依頼者は別の仕事中なので#{requester.name}からの仕事依頼は却下されました" 
+    end
+  end
+end
+
+class Worker
+  def initialize(name)
+    @name = name;
+  end
+
+  def set_mediator(mediator)
+    @mediator = mediator;
+  end
+
+  def request_job(worker)
+    @mediator.consultation(self, worker)
+  end
+end
+
+class Main
+  def works
+    taro = Worker.new("山田太郎")
+    john = Worker.new("John Smith")
+    hanako = Worker.new("田中花子")
+
+    mediator = Mediator.new;
+    mediator.add_colleague(taro);
+    mediator.add_colleague(john);
+
+    taro.set_mediator(mediator);
+    taro.request_job(john);
+
+    john.set_mediator(mediator);
+    john.request_job(taro);
+
+    hanako.set_mediator(mediator);
+    hanako.request_job(taro);
+  end
+end
+```
+
 こちらの実行結果は以下のようになります。
 ``` 
 山田太郎からJohn Smithに仕事を依頼しました。
