@@ -94,7 +94,7 @@ class Mediator
   end
 
   def consultation(requester, worker)
-    if !@colleagues.include?(worker.name)
+    if @colleagues.include?(worker.name)
       puts "#{requester.name}から#{worker.name}に仕事を依頼しました。" 
       @colleagues.delete(worker.name)
     else
