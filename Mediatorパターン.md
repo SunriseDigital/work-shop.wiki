@@ -8,7 +8,7 @@ Mediatorパターンは、複数のオブジェクトからの問い合わせを
 仮に、PersonとGroupというクラスがあり、PersonがGroupに所属している状態を表した図が上記になりますが、見ての通り、非常に複雑です。更に数が増えると大変な事になります。
 
 しかし、Mediatorパターンを使って、仲介者を立てる事によって、
-https://lab.tricorn.co.jp/wp-content/uploads/2010/03/3.JPG
+![](https://lab.tricorn.co.jp/wp-content/uploads/2010/03/3.JPG)
 上記の図のように、Personが関係を持つ物が、Mediatorクラスとの1対1の関係のみになる為、非常にシンプルになり、且つ、上記で出た、他のクラスに影響を与える事も少なく、変更が用意になるという利点があります。
 
 ### サンプルコード
