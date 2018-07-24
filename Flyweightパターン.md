@@ -8,12 +8,19 @@ Flyweightとは、ボクシングの「フライ級」を意味する言葉で�
 
 というような動作をします。
 
-分かりやすい例としては、
-Webサイトの背景画像等は、小さいサイズの画像を並べて表示している場合が多く、
-この背景画像を表示する場合、小さい画像が表示される度に画像ファイルへアクセスが発生して、表示される回数分画像が読み込まれている訳ではありません。
-一度読み込んだ画像そのものを何度も表示する事で、無駄を省いています。
+Flyweightパターンは、生成されるクラスとそのインスタンスを生成・管理するファクトリに分かれます。
 
-Flyweightパターンは、この画像のように、インスタンスを利用・処理をしていくパターンです。
+以下のような役割になります。
+
+__クライアント側__
+* 特定のクラスのインスタンスが必要になった場合、ファクトリに生成を依頼し、インスタンスを取得します
+
+__ファクトリ側__
+* 生成したインスタンスを内部に保持します
+* 再び生成の依頼を受けた場合、その保持したインスタンスを返します
+* １度生成したインスタンスは使いまわすようにします
+
+Flyweightパターンとは、このように一度生成したインスタンスを共有する（使いまわす）ことで、無駄なインスタンスを生成しないようにして、メモリの節約やメモリ以外のリソース（インスタンスを都度生成した際に発生する時間など）も節約することができる、プログラムを軽くすることを目的としたパターンです。
 
 ---
 
@@ -31,7 +38,7 @@ public class PointHistoryCount
   {
     Shop_id = shop_id;
   }
-  
+
   public int Get
   {
     get
@@ -45,7 +52,7 @@ public class PointHistoryCount
           .Where.Add('shop_id', Shop_id)
           .AddGroup("shop_id");
       });
-    
+
       return Conn.CountRow(select);
     }
   }
@@ -54,7 +61,7 @@ public class PointHistoryCount
 class ClientPage
 {
   private Dictionary<int, int> shop_counts = new Dictionary<int, int>();
-  
+
   shop_counts.Add(1394, new PointHistoryCount(1394).Get);
   shop_counts.Add(2148, new PointHistoryCount(2148).Get);
   shop_counts.Add(5298, new PointHistoryCount(5298).Get);
@@ -84,7 +91,7 @@ class ClientPage
 sealed class PointHistoryCountFactory
 {
   private Dictionary<int, int> counts = new Dictionary<int, int>();
- 	
+
   private static readonly PointHistoryCountFactory singleton = new PointHistoryCountFactory();
   private PointHistoryCountFactory() {}
   public PointHistoryCountFactory getInstance()
@@ -98,7 +105,7 @@ sealed class PointHistoryCountFactory
     {
       return counts[shop_id];
     }
-      
+
     var db = Conn.Adapter;
     var select = db.CreateSelect();
     var tPointCoupon = new PointCoupon();
@@ -110,7 +117,7 @@ sealed class PointHistoryCountFactory
     });
     var count = Conn.CountRow(select);
     counts.Add(shop_id, count);
-    
+
     return count;
   }
 }
@@ -119,7 +126,7 @@ class ClientPage
 {
   private Dictionary<int, int> shop_counts = new Dictionary<int, int>();
   var factory = PointHistoryCountFactory.getInstance();
-  
+
   shop_counts.Add(1394, factory.getCount(1394));
   shop_counts.Add(2148, factory.getCount(2148));
   shop_counts.Add(5298, factory.getCount(5298));
@@ -144,6 +151,89 @@ Singletonパターンを使用する等して、一度生成したインスタ�
 
 ---
 
+## サンプルコード by Ruby
+
+使用するクラスは以下の２クラスです。
+
+__Flyweightクラス__
+* インスタンス化したいクラス
+
+__FlyweightFactoryクラス__
+* インスタンスの生成や管理を行うクラス
+
+```ruby
+# Flyweightクラス
+class Character
+  attr_reader :character
+
+  def initialize(character)
+    @character = character
+  end
+end
+
+# FlyweightFactoryクラス
+class CharacterFactory
+  def initialize
+    @pool = {}
+  end
+
+  def find_character(char)
+    if @pool.has_key?(char)
+      character = @pool[char]
+      puts "shared: #{character.character}"
+    else
+      character = create_character(char)
+      @pool[char] = character
+    end
+    character
+  end
+
+  private
+
+    def create_character(character)
+      Character.new(character)
+    end
+end
+```
+
+### クライアントコードの説明
+
+* ファクトリにFlyweightクラスのインスタンス生成を依頼します
+* ファクトリは生成したインスタンスを内部に保持します
+* ファクトリは再度同じインスタンス生成の依頼を受けたら、保持しているインスタンスを返します
+
+```ruby
+# Clientコード
+
+chaf = CharacterFactory.new
+
+document = []
+document << chaf.find_character('s')
+document << chaf.find_character('u')
+document << chaf.find_character('n')
+document << chaf.find_character('r')
+document << chaf.find_character('i')
+document << chaf.find_character('s') # shared
+document << chaf.find_character('e')
+document << chaf.find_character(' ')
+document << chaf.find_character('d')
+document << chaf.find_character('i') # shared
+document << chaf.find_character('g')
+document << chaf.find_character('i') # shared
+document << chaf.find_character('t')
+document << chaf.find_character('a')
+document << chaf.find_character('l')
+
+output = document.inject('') do |printed, character|
+  printed << character.character
+end
+
+puts output
+```
+
+出力結果は、以下のオンライン実行環境より確認してみてください  
+https://paiza.io/projects/Re5aNXuACX2_P43FBzy0lg
+
 ## 特記事項・注意点等
 
 Flyweightパターンを利用するタイミングや、注意点等がありましたので、抜粋します。
@@ -156,8 +246,8 @@ Flyweightパターンを採用すべき典型的な例は、
 との事です。
 下記のような文章も同じ事を言ってるのだと思います。
 ```
-Flyweight パターンは、ひとつのインスタンスを各所で共有することになりますので、 
-共有されるインスタンスが本質的(intrinsic)な情報のみを持つ場合にのみ利用するべきです。 
+Flyweight パターンは、ひとつのインスタンスを各所で共有することになりますので、
+共有されるインスタンスが本質的(intrinsic)な情報のみを持つ場合にのみ利用するべきです。
 非本質的(extrinsic)な情報は、どこかの誰かが変更する可能性のあるものであり、
 共有するインスタンスを勝手に誰かが変更することで、
 そこかしこに影響を与えることになりかねません。
@@ -181,10 +271,11 @@ Webでも、デザインパターンを利用するかはともかく、無駄�
 
 * ***Proxy*** (Proxyパターンとの違い)
   - Flyweightパターン:インスタンスの生成に時間がかかる場合、インスタンスの共有によって処理スピードが上がります。
-  - Proxyパターン:代理人を立てることによって処理スピードが上がります。 
+  - Proxyパターン:代理人を立てることによって処理スピードが上がります。
+  - Proxyパターンの内部でFlyweightパターンが用いられる。
 * ***Composite***
-  - Flyweightパターンを使って、CompositeパターンのLeafを共有させることができます。 
+  - Flyweightパターンは、Compositeパターンと併用されることが多い。
 * ***Singleton***
-  - Flyweightパターンは、Singletonパターンになる場合があります。 
+  - Flyweightパターンは、ファクトリクラスでSingletonを用いている。
 * ***State、Strategy***
-  - Flyweightパターンと併用すると効率的な実装が出来る場合が多いパターンです。 
+  - Flyweightパターンと併用すると効率的な実装が出来る場合が多いパターンです。
