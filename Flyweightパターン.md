@@ -1,26 +1,111 @@
 ## Flyweightパターンとは
 
-Flyweightとは、ボクシングの「フライ級」を意味する言葉で、もっとも体重制限が低くされていて、軽い物を意味する言葉という扱いだそうで、この名前が付いている様に、デザインパターンでは、メモリーの使用量等のリソースを無駄に使用しないように、軽量化を目的としたパターンとして定義されているようです。
+__Flyweight__ とは、ボクシングなどで用いられる階級の１つ「フライ級」を意味する言葉で、階級の中でもっとも軽い部類に分類できる階級とされています。Flyweightパターンとは、そのイメージからリソースを効率よく無断なく使用するプログラムのパターンとされています。
 
 具体的には、
-* ***同じインスタンスを利用する事で、メモリの使用量を抑える。***
-* ***一度取得したデータ等を再取得しないようにする。***
 
-というような動作をします。
+* ***インスタンスを共有することで、メモリを節約する***
+* ***一度生成したインスタンスを再利用することで、インスタンス生成にかかるコストを節約する***
 
-Flyweightパターンは、生成されるクラスとそのインスタンスを生成・管理するファクトリに分かれます。
+というような感じです。
+
+Flyweightパターンは、  
+__生成されるクラス__ と そのインスタンスを __生成・管理するファクトリ__ に分かれます。
 
 以下のような役割になります。
 
+__Flyweightクラス__（生成されるクラス）
+* インスタンス化したいクラス
+
+__FlyweightFactoryクラス__（生成・管理するファクトリ）
+* インスタンスの生成や管理を行うクラス
+
+## サンプルコード by Ruby
+
+＜サンプルコードの説明＞
+
 __クライアント側__
-* 特定のクラスのインスタンスが必要になった場合、ファクトリに生成を依頼し、インスタンスを取得します
+* 特定のクラス（Flyweightクラス）のインスタンス生成をファクトリに依頼し、ファクトリから返されたインスタンスを取得し処理を行います
 
 __ファクトリ側__
-* 生成したインスタンスを内部に保持します
-* 再び生成の依頼を受けた場合、その保持したインスタンスを返します
-* １度生成したインスタンスは使いまわすようにします
+* インスタンスを生成し、それを内部に保持します
+* 再び生成の依頼を受けた場合、保持しているインスタンスであれば、それを返します
+* そうやって１度生成したインスタンスは再生成を行わず使いまわすようにします
 
-Flyweightパターンとは、このように一度生成したインスタンスを共有する（使いまわす）ことで、無駄なインスタンスを生成しないようにして、メモリの節約やメモリ以外のリソース（インスタンスを都度生成した際に発生する時間など）も節約することができる、プログラムを軽くすることを目的としたパターンです。
+```ruby
+# Flyweightクラス
+class Character
+  attr_reader :moji
+
+  def initialize(moji)
+    @moji = moji
+  end
+end
+
+# FlyweightFactoryクラス
+class CharacterFactory
+  def initialize
+    @pool = {}
+  end
+
+  def find_character(moji)
+    if @pool.has_key?(moji)
+      character = @pool[moji]
+      puts "shared: #{character.moji}"
+    else
+      character = create_character(moji)
+      @pool[moji] = character
+    end
+    character
+  end
+
+  private
+
+    def create_character(moji)
+      Character.new(moji)
+    end
+end
+```
+
+```ruby
+# Clientコード
+# - ファクトリにFlyweightクラスのインスタンス生成を依頼します
+# - ファクトリから返されたインスタンスを使用して文字を出力します
+
+factory = CharacterFactory.new
+
+document = []
+document << factory.find_character('s')
+document << factory.find_character('u')
+document << factory.find_character('n')
+document << factory.find_character('r')
+document << factory.find_character('i')
+document << factory.find_character('s') # shared
+document << factory.find_character('e')
+document << factory.find_character(' ')
+document << factory.find_character('d')
+document << factory.find_character('i') # shared
+document << factory.find_character('g')
+document << factory.find_character('i') # shared
+document << factory.find_character('t')
+document << factory.find_character('a')
+document << factory.find_character('l')
+
+output = document.inject('') do |printed, character|
+  printed << character.moji
+end
+
+puts output
+```
+
+結果は、以下のオンライン実行環境より確認してみてください  
+https://paiza.io/projects/Re5aNXuACX2_P43FBzy0lg
+
+Flyweightパターンは、このように
+
+> 等価なインスタンスを別々の箇所で使用する際に、一つのインスタンスを再利用することによってプログラムを省リソース化することを目的とする。
+
+パターンです。（参照：[Wikipedia](https://ja.wikipedia.org/wiki/Flyweight_%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3)）
 
 ---
 
@@ -150,89 +235,6 @@ Singletonパターンを使用する等して、一度生成したインスタ�
 使っている側からは、内部での動きを意識する事無く、必要な呼び出しを行うだけで使用出来るのも、Flyweightパターンの特徴の１つでもあるようです。
 
 ---
-
-## サンプルコード by Ruby
-
-使用するクラスは以下の２クラスです。
-
-__Flyweightクラス__
-* インスタンス化したいクラス
-
-__FlyweightFactoryクラス__
-* インスタンスの生成や管理を行うクラス
-
-```ruby
-# Flyweightクラス
-class Character
-  attr_reader :character
-
-  def initialize(character)
-    @character = character
-  end
-end
-
-# FlyweightFactoryクラス
-class CharacterFactory
-  def initialize
-    @pool = {}
-  end
-
-  def find_character(char)
-    if @pool.has_key?(char)
-      character = @pool[char]
-      puts "shared: #{character.character}"
-    else
-      character = create_character(char)
-      @pool[char] = character
-    end
-    character
-  end
-
-  private
-
-    def create_character(character)
-      Character.new(character)
-    end
-end
-```
-
-### クライアントコードの説明
-
-* ファクトリにFlyweightクラスのインスタンス生成を依頼します
-* ファクトリは生成したインスタンスを内部に保持します
-* ファクトリは再度同じインスタンス生成の依頼を受けたら、保持しているインスタンスを返します
-
-```ruby
-# Clientコード
-
-chaf = CharacterFactory.new
-
-document = []
-document << chaf.find_character('s')
-document << chaf.find_character('u')
-document << chaf.find_character('n')
-document << chaf.find_character('r')
-document << chaf.find_character('i')
-document << chaf.find_character('s') # shared
-document << chaf.find_character('e')
-document << chaf.find_character(' ')
-document << chaf.find_character('d')
-document << chaf.find_character('i') # shared
-document << chaf.find_character('g')
-document << chaf.find_character('i') # shared
-document << chaf.find_character('t')
-document << chaf.find_character('a')
-document << chaf.find_character('l')
-
-output = document.inject('') do |printed, character|
-  printed << character.character
-end
-
-puts output
-```
-
-出力結果は、以下のオンライン実行環境より確認してみてください  
-https://paiza.io/projects/Re5aNXuACX2_P43FBzy0lg
 
 ## 特記事項・注意点等
 
