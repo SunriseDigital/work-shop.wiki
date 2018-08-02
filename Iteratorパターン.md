@@ -135,23 +135,6 @@ class Iterator
   end
 end
 
-class ParentIterator < Iterator
-  def initialize(parent)
-    @parent = parent
-    @index = 0
-  end
-
-  def next?
-    @index < @parent.length
-  end
-
-  def next
-    child = next? ? @parent.child(@index) : nil
-    @index += 1
-    child
-  end
-end
-
 class Parent
   def initialize
     @children = []
@@ -179,6 +162,23 @@ class Child
 
   def initialize(word)
     @word = word
+  end
+end
+
+class ParentIterator < Iterator
+  def initialize(parent)
+    @parent = parent
+    @index = 0
+  end
+
+  def next?
+    @index < @parent.length
+  end
+
+  def next
+    child = next? ? @parent.child(@index) : nil
+    @index += 1
+    child
   end
 end
 
