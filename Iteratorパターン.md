@@ -8,6 +8,8 @@ Listや配列にオブジェクトを持たせておき、foreachやforで回し
 何故Iteratorパターンが必要なんでしょうか？
 この辺りに重点をおいて、考えてみました。
 
+[Rubyでサンプル](https://github.com/SunriseDigital/work-shop/wiki/Iterator%E3%83%91%E3%82%BF%E3%83%BC%E3%83%B3#%E8%BF%BD%E5%8A%A0%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89)
+
 ### サンプルコード
 
 今回は、デザインパターンを使わないサンプルの全体像は割愛します。
