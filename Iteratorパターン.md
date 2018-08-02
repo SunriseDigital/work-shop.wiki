@@ -121,3 +121,94 @@ Iteratorパターンの利点は、オブジェクトの扱いを、IIteratorイ
 foreachでクライアント側で実装する方が、コード量は圧倒的に少なくなります。
 しかし、その後の改修コストの事を考えると、圧倒的にIteratorパターンを使用した方が良いのかと思いました。
 
+### 追加サンプルコード
+``` Ruby
+# インターフェースの代用
+class Iterator
+  def next?
+    raise NotImplementedError
+  end
+
+  def next
+    raise NotImplementedError
+  end
+end
+
+class ParentIterator < Iterator
+  def initialize(parent)
+    @parent = parent
+    @index = 0
+  end
+
+  def next?
+    @index < @parent.length
+  end
+
+  def next
+    child = next? ? @parent.child(@index) : nil
+    @index += 1
+    child
+  end
+end
+
+class Parent
+  def initialize
+    @children = []
+  end
+
+  def add_child(child)
+    @children << child
+  end
+
+  def child(index)
+    @children[index]
+  end
+
+  def length
+    @children.length
+  end
+
+  def iterator
+    ParentIterator.new(self)
+  end
+end
+
+class Child
+  attr_reader :word
+
+  def initialize(word)
+    @word = word
+  end
+end
+
+class Client
+  parent = Parent.new
+  (1..10).each do |i|
+    parent.add_child(Child.new(i))
+  end
+
+  iterator = parent.iterator
+  while iterator.next?
+    p iterator.next.word
+  end
+end
+```
+```
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+```
+
+Iteratorパターンの一番メリットは例えばParentクラス内でchildのデータの保持方法を配列ではないものに変えた時でも、
+Parentクラスは`next?`と`next`の正しく実装しているIteratorのインスタンスさえ返してくれれば、
+クライアントコード側は何も変更をする必要がないというところにあると思います。
+
+変更箇所が多いとバグが生まれる可能性が高くなるという話は過去にも出ている話ですが、Iteratorパターンは上記のルールさえ守っていれば
+変更箇所が少なくて済むのでメンテナンス性の向上には繋がるのではないでしょうか。
