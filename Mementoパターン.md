@@ -93,7 +93,7 @@ class TextEditor
   end
 
   def undo(memento)
-    @text_list = memento.get_data.split(',')
+    @text_list = memento.current_data.split(',')
   end
 
   def show
