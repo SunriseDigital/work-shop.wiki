@@ -72,12 +72,9 @@ public class Client
 ```rb
 # 中断データを保持するクラス
 class Memento
+  attr_reader :current_data
   def initialize(text)
     @current_data = text
-  end
-
-  def get_data
-    @current_data
   end
 end
 
