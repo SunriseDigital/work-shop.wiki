@@ -5,7 +5,7 @@ Mementoパターンとは、ある時点のインスタンスの状態を覚え�
 
 また、memento はラテン語ではそのまま｢思い出す｣という意味になります。こちらのほうがここでは合っているかもしれません。
 
-mementoラテン語翻訳
+mementoラテン語翻訳<br>
 https://translate.google.co.jp/?hl=ja&tab=wT#la/ja/Memento
 
 ### サンプルコード
