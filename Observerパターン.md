@@ -149,6 +149,9 @@ public class ConcreteObserver : Observer
 }
 #endregion
 ```
+## サンプルコード（Ruby）
+https://paiza.io/projects/M-k8c-lnxCUtrSeZsk8JFA
+便利なので、こちらでやってみました。
 
 ## Observerパターンのメリットについて
 
