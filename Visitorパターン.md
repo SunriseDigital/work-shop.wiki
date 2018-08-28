@@ -6,9 +6,16 @@ Visitorとは、英語で｢訪問者｣あるいは｢外来者｣という意�
 
 ## Visitor パターン
 Visitor パターンとは、訪問者を受け入れ、訪問者に何かを処理してもらう、というデザインパターンです。  
-訪問する側のクラスを **Visitor** と呼びます。逆に訪問者を受け入れるの役割を持つクラスは **Acceptor** と呼びます。  
-Acceptor は受け入れ口を持っているだけで、具体的な処理は訪問してきた Visitor に任せます。  
+訪問する側のクラスを **Visitor** と呼びます。逆に訪問者を受け入れる役割を持つクラスは **Acceptor** と呼びます。  
+Acceptor は Vistor を受け入れるだけで、具体的な処理は訪問してきた Visitor に任せます。  
 これにより、受け入れ側は何も変更せずに Visitor 側だけで処理の追加や変更を実現することが可能です。  
+
+例えばこんなイメージです。  
+Visitor は「ピザの宅配人」や「家政婦」「デリヘル嬢」など  
+Acceptor を自分の家とします  
+訪問者である Visitor が自分の家に訪れたら、「ようこそ！」と受け入れてあげます。  
+Acceptor の役目はそれだけです。  
+あとは、その家で何を行うかの全てを訪問者にお任せします。
 
 ## サンプルコード
 簡単な例を作ってみます。
@@ -76,6 +83,65 @@ class MdCorp : IAccepter
   }
 }
 ```
+
+## サンプルコード for Ruby
+
+```ruby
+# -----------
+# Visitor
+# -----------
+
+class IVisitor
+  def visit(home)
+    raise NotImpelementedError.new
+  end
+end
+
+# ピザ宅配人クラス
+class PizzaDelivery < IVisitor
+  def visit(home)
+    puts format("「%s」に、ピザを宅配する", home.name)
+  end
+end
+
+# 家政婦クラス
+class HouseKeeper < IVisitor
+  def visit(home)
+    puts format("「%s」で、掃除・洗濯・晩ごはんをつくる", home.name)
+  end
+end
+
+# -----------
+# Acceptor
+# -----------
+
+module Visitable
+  def accept(visitor)
+    visitor.visit(self)
+  end
+end
+
+class MyHome
+  include Visitable
+
+  attr_reader :name
+
+  def initialize
+    @name = '我が家'
+  end
+end
+
+# -----------
+# Client
+# -----------
+
+home = MyHome.new
+home.accept(PizzaDelivery.new)
+home.accept(HouseKeeper.new)
+```
+
+**サンプルコードデモ**  
+https://paiza.io/projects/NlV8tv3wXCStsOV8tjRPbQ
 
 ## 使いどころ
 これが非常に難しいところです。  
