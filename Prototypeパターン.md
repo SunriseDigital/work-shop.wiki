@@ -83,6 +83,35 @@ Console.WriteLine("copy girl => Name:{0}, Age:{1}, Style:{2}", copyGirl.Name, co
 
 MemberwiseCloneメソッドが返すオブジェクトはコピー元とは異なるインスタンスらしいので、コピー元（girl）を変更してもコピー先（copyGirl）には影響しないことが上記のコードでわかります。
 
+## サンプルコード(Ruby)
+``` ruby
+class Human
+  attr_accessor :name, :country
+
+  def create_clone
+    clone
+  end
+end
+
+class Main
+  # プロトタイプ
+  prototype = Human.new
+  prototype.name = '太郎'
+  prototype.country = '日本'
+  # プロトタイプのコピー
+  clone_human = prototype.create_clone
+
+  puts clone_human.inspect
+
+  clone_human.name = '花子'
+
+  puts prototype.inspect
+  puts clone_human.inspect
+end
+```
+
+https://paiza.io/projects/j6QuH7K1IQbk44Jh8MQQxA
+
 ## メリットについて
 
 * 複雑なオブジェクトと同じオブジェクトが必要になった場合、コピーするだけなので簡単に生成できる
