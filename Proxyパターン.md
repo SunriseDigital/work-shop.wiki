@@ -89,6 +89,9 @@ public class GirlImageProxy : Imageable
 ```
 
 ## サンプルコード(Ruby)
+### 実行結果
+https://paiza.io/projects/ogLkh6Jnh6PY4cjExNuEog
+### コード
 ```ruby
 # 今回は特に意味のないクラスなので実装は気にしなくていいですｗ
 class BitMap
@@ -101,7 +104,7 @@ end
 
 # インターフェースっぽいもの
 module ImageInterface
-  def create_file
+  def file
     raise NotImplementedError
   end
 end
