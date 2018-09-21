@@ -88,6 +88,63 @@ public class GirlImageProxy : Imageable
 }
 ```
 
+## サンプルコード(Ruby)
+```ruby
+# 今回は特に意味のないクラスなので実装は気にしなくていいですｗ
+class BitMap
+  attr_reader :name
+  def initialize(name)
+    puts "#{name} : BitMap instance created."
+    @name = name
+  end
+end
+
+# インターフェースっぽいもの
+module ImageInterface
+  def create_file
+    raise NotImplementedError
+  end
+end
+
+# 本体
+class Image
+  include ImageInterface
+
+  def initialize(name)
+    puts "#{name} : Image instance created."
+    @file_name = name;
+  end
+
+  def file
+    BitMap.new(@file_name)
+  end
+end
+
+# 代理クラス
+class ImageProxy
+  include ImageInterface
+
+  def initialize(name)
+    @file_name = name;
+  end
+
+  def file
+    @image ||= Image.new(@file_name)
+    @file  ||= @image.file
+  end
+end
+
+##### クライアントコード #####
+
+image1 = Image.new('prof_01.png')
+prof_img1 = image1.file
+other_img1 = image1.file # BitMap のインスタンスが生成
+
+image2 = ImageProxy.new('prof_02.png')
+prof_img2 = image2.file
+other_img2 = image2.file # BitMap のインスタンスは生成されない
+```
+
 ## Proxyパターンの特徴
 
 プロキシパターンを用いると、クライアントはオリジナルのオブジェクトに直接ではなく間接的にアクセスするようになるので、オリジナルにはない機能などを代理オブジェクトに持たせることができるようになります。
@@ -113,15 +170,19 @@ Proxyパターンは下記のようにいくつかのパターンに分類され
 ```
 別サーバにあるオブジェクトに対するアクセスを提供するタイプ
 ```
+サンプルを無理やり当てはめるとしたら、例えば Image のインスタンスが別サーバにあり、ImageProxy オブジェクトを使ってImageオブジェクトを操作できるようにするとこのパターンになるかと思います。
+ちなみに Ruby の場合、[こんなgem](https://github.com/savonrb/savon) を使って実装することもできるようです。
 
 ### virtual proxy
 
 ```
 コストのかかるオブジェクトの生成のタイミングを調整するタイプ
 ```
+サンプルコードはどちらかというとこれに近いです。
 
 ### protection proxy
 
 ```
 オブジェクトへのアクセスを制御するタイプ
 ```
+サンプルコードで言う ImageProxy クラスに、例えばfile_nameの受け取り時に拡張子をチェックしたりする機能を付けるとこのタイプになります。
